@@ -27,7 +27,10 @@ package com.shatteredpixel.shatteredpixeldungeon.fork.report;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.TitleScene;
@@ -47,6 +50,8 @@ import com.watabou.noosa.Scene;
  * - STUCK_SCREEN: a frame has not finished for FRAME_MS while the app was in front. Seen by the watchdog.
  * - STUCK_SPRITE: the turns wait for a sprite that never finishes moving. That one is put right (the sprite is told it
  *   has arrived) and only reported, the run goes on.
+ * - LOST_TURN: someone's turn began (an attack, a spell) and what should end it, usually the end of an animation, never came.
+ *   Put right too: that turn ends, and whoever had it acts again.
  *
  * Every stop writes a report (ErrorReports, and the crash kept for "Report a bug"), and keeps the run twice (Rescue):
  * the last normal save stays as it was, and a copy of the moment it stopped goes apart. From then on nothing saves over the
@@ -58,13 +63,18 @@ import com.watabou.noosa.Scene;
 public class Killswitch {
 
 	public enum Kind {
-		ENDLESS_TURNS, OVERFLOW, STUCK_TURN, STUCK_SCREEN, STUCK_SPRITE,
+		ENDLESS_TURNS, OVERFLOW, STUCK_TURN, STUCK_SCREEN, STUCK_SPRITE, LOST_TURN,
 		//not stops: errors that ErrorReports also sends
 		CRASH, CAUGHT, SHOWN;
 
 		//the turns can't go on, but the screen can: the game goes back to the title by itself
 		boolean backToTitle(){
 			return this == ENDLESS_TURNS || this == OVERFLOW;
+		}
+
+		//only reported: the run goes on
+		boolean putRight(){
+			return this == STUCK_SPRITE || this == LOST_TURN;
 		}
 	}
 
@@ -85,6 +95,7 @@ public class Killswitch {
 	static int SAME_TIME_ACTS = 200_000;
 	static long TURN_MS = 20_000;
 	static long SPRITE_MS = 10_000;
+	static long LOST_MS = 15_000;
 	static long FRAME_MS = 45_000;
 	static long TICK_MS = 500;
 	//frames drawn this recently count as the game being on screen
@@ -206,7 +217,26 @@ public class Killswitch {
 		t.start();
 	}
 
+	//the turns are stopped in the middle of someone's, and not because the player has something to choose or to do
+	private static Actor lostTurn(){
+		Actor whose = Actor.turnOf();
+		Thread actor = S.actorThread;
+		if (whose == null || S.acting != null || S.waitingFor != null || actor == null || !actor.isAlive()
+				|| actor.getState() != Thread.State.WAITING) return null;
+		if (Dungeon.hero == null || !Dungeon.hero.isAlive() || Dungeon.hero.ready || GameScene.interfaceBlockingHero()) return null;
+		return whose;
+	}
+
+	private static String describe( Actor actor ){
+		if (!(actor instanceof Char)) return name(actor);
+		CharSprite sprite = ((Char) actor).sprite;
+		String does = actor instanceof Hero && ((Hero) actor).curAction != null ? " doing " + name(((Hero) actor).curAction) : "";
+		return name(actor) + does + (sprite == null ? " with no sprite" : " with " + sprite.animation());
+	}
+
 	private static void watch(){
+		Actor seenLost = null;
+		long lostActs = -1, lostMs = 0;
 		long seenActs = -1, busyMs = 0, seenWaits = -1, waitMs = 0, seenFrame = -1, frameMs = 0;
 		while (true){
 			try {
@@ -273,6 +303,22 @@ public class Killswitch {
 						}
 					}
 				}
+
+				//a turn that nobody ends
+				Actor lost = lostTurn();
+				if (lost == null || lost != seenLost || S.acts != lostActs){
+					seenLost = lost;
+					lostActs = S.acts;
+					lostMs = 0;
+				} else if (fresh && inRun && !S.tripped){
+					lostMs += TICK_MS;
+					if (lostMs >= LOST_MS){
+						lostMs = 0;
+						trip(Kind.LOST_TURN, new Stopped(Kind.LOST_TURN, "nothing ended the turn of " + describe(lost)
+								+ " in " + LOST_MS / 1000 + " seconds"));
+						lost.next();
+					}
+				}
 			} catch (Throwable t){
 				//the watchdog never dies of what it watches
 			}
@@ -309,7 +355,7 @@ public class Killswitch {
 	static void trip( Kind kind, Throwable error ){
 		synchronized (Killswitch.class){
 			if (S.tripped) return;
-			if (kind != Kind.STUCK_SPRITE){
+			if (!kind.putRight()){
 				S.tripped = true;
 				S.kind = kind;
 			}
@@ -325,7 +371,7 @@ public class Killswitch {
 		} catch (Throwable t){
 			//the log may already be gone
 		}
-		if (kind == Kind.STUCK_SPRITE) return;
+		if (kind.putRight()) return;
 		BugReport.keepCrash(report);
 		Rescue.write(kind);
 		if (kind.backToTitle() && Game.instance != null && Game.scene() instanceof GameScene){

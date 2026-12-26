@@ -82,6 +82,7 @@ public class Bot extends ShatteredPixelDungeon {
 	static final Map<String, String> errorText = new LinkedHashMap<>();
 	static Random rnd;
 	static String lastAction = "";
+	static final List<String> recent = Collections.synchronizedList(new ArrayList<>());
 	static long started;
 	static volatile long lastFrame = 0;
 
@@ -485,13 +486,15 @@ public class Bot extends ShatteredPixelDungeon {
 					for (StackTraceElement st : e.getValue()) dump.append("   ").append(st).append("\n");
 				}
 				say("hero not ready for 2000 frames after " + lastAction + "\n" + dump);
-				error("freeze", new IllegalStateException("hero not ready for 2000 frames after " + lastAction));
+				error("freeze", new IllegalStateException("hero not ready for 2000 frames after " + lastAction + "; " + whoseTurn(hero)));
 			}
 			return;
 		}
 		notReady = 0;
 		if (frame % 2 != 0) return;
 		heroActions++;
+		recent.add(lastAction);
+		if (recent.size() > 6) recent.remove(0);
 		actionsOnFloor++;
 
 		if (hero.pos == lastPos) samePos++; else { samePos = 0; lastPos = hero.pos; }
@@ -921,6 +924,33 @@ public class Bot extends ShatteredPixelDungeon {
 			return true;
 		}
 		return false;
+	}
+
+	//what a freeze waits for: the one whose turn it is, and what each sprite was doing
+	String whoseTurn(Hero hero){
+		StringBuilder b = new StringBuilder();
+		try {
+			Object current = getStatic(com.shatteredpixel.shatteredpixeldungeon.actors.Actor.class, "current");
+			b.append("turn of ").append(current == null ? "nobody" : current.getClass().getSimpleName()).append(", last actions ").append(recent);
+			List<Char> all = new ArrayList<>(Dungeon.level.mobs);
+			all.add(0, hero);
+			for (Char c : all){
+				if (c != hero && c != current && Dungeon.level.distance(c.pos, hero.pos) > 3) continue;
+				b.append("; ").append(c.getClass().getSimpleName()).append('@').append(c.pos).append(' ').append(c.HP).append('/').append(c.HT).append(" time ").append(c.cooldown());
+				if (c == hero) b.append(" action ").append(hero.curAction == null ? null : hero.curAction.getClass().getSimpleName());
+				if (c.sprite == null){ b.append(" no sprite"); continue; }
+				Object anim = get(c.sprite, "curAnim");
+				b.append(" animation ");
+				for (String n : new String[]{"idle", "run", "attack", "operate", "zap", "die", "fly", "read"}){
+					try { if (get(c.sprite, n) == anim && anim != null) b.append(n); } catch (NoSuchFieldException ignored) {}
+				}
+				b.append(" finished ").append(get(c.sprite, "finished")).append(" paused ").append(get(c.sprite, "paused")).append(" moving ").append(c.sprite.isMoving)
+						.append(" alive ").append(c.sprite.alive).append(" visible ").append(c.sprite.visible).append(" callback ").append(get(c.sprite, "animCallback") != null);
+			}
+		} catch (Exception e){
+			b.append(" (").append(e).append(')');
+		}
+		return b.toString();
 	}
 
 	//scenario=swaps: every artifact and ring is swapped out of full misc slots, and then in, with the window that asks which one goes
