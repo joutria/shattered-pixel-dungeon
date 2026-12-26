@@ -58,7 +58,9 @@ import com.watabou.noosa.Scene;
 public class Killswitch {
 
 	public enum Kind {
-		ENDLESS_TURNS, OVERFLOW, STUCK_TURN, STUCK_SCREEN, STUCK_SPRITE;
+		ENDLESS_TURNS, OVERFLOW, STUCK_TURN, STUCK_SCREEN, STUCK_SPRITE,
+		//not stops: errors that ErrorReports also sends
+		CRASH, CAUGHT, SHOWN;
 
 		//the turns can't go on, but the screen can: the game goes back to the title by itself
 		boolean backToTitle(){

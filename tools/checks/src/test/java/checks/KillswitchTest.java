@@ -8,7 +8,12 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.fork.ForkHooks;
 import com.shatteredpixel.shatteredpixeldungeon.fork.report.Killswitch;
+import com.shatteredpixel.shatteredpixeldungeon.Statistics;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Goo;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Rat;
+import com.shatteredpixel.shatteredpixeldungeon.fork.report.RunLog;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.watabou.utils.PathFinder;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Bundle;
@@ -215,13 +220,13 @@ public class KillswitchTest extends Check {
 				one.startsWith("CPD-ERR 1 | v"));
 		add.invoke(null, one);
 		add.invoke(null, one);
-		Assert.assertEquals("the same stop twice should be one report", 1, reports().size());
-		for (int i = 0; i < 8; i++){
+		Assert.assertEquals("every stop is a report, the same one twice too", 2, reports().size());
+		for (int i = 0; i < 12; i++){
 			add.invoke(null, (String) report.invoke(null, Killswitch.Kind.ENDLESS_TURNS, new Killswitch.Stopped(
 					Killswitch.Kind.ENDLESS_TURNS, "case " + i)));
 			Thread.sleep(2);
 		}
-		Assert.assertEquals("only the newest reports are kept", 5, reports().size());
+		Assert.assertEquals("only the newest reports are kept", 10, reports().size());
 
 		Method json = Class.forName(PKG + "Firebase").getDeclaredMethod("json", String.class, String.class,
 				String.class, int.class, String.class, String.class);
@@ -229,6 +234,60 @@ public class KillswitchTest extends Check {
 		String body = (String) json.invoke(null, "reports", "rgates", "CPD-ERR 1 | v2 \"quoted\"\nñ", 8000, "0123456789abcdef", "r2");
 		Assert.assertEquals("{\"reports/0123456789abcdef\":{\"log\":\"CPD-ERR 1 | v2 \\\"quoted\\\"\\u000a\\u00f1\",\"gate\":\"r2\","
 				+ "\"at\":{\".sv\":\"timestamp\"}},\"rgates/r2\":{\"run\":\"0123456789abcdef\",\"at\":{\".sv\":\"timestamp\"}}}", body);
+	}
+
+	@Test
+	public void everyCrashErrorMessageAndCaughtErrorIsReported() throws Exception {
+		Class<?> reports = Class.forName(PKG + "ErrorReports");
+		call("ErrorReports", "crashed", new IllegalStateException("crash one"));
+		call("ErrorReports", "crashed", new IllegalStateException("crash one"));
+		Assert.assertEquals("every crash screen is a report, even the same one twice", 2, reports().size());
+		for (int i = 0; i < 2; i++){
+			reports.getMethod("caught", Throwable.class).invoke(null, new NullPointerException("caught one"));
+		}
+		Assert.assertEquals("an error caught again and again is one report", 3, reports().size());
+		reports.getMethod("caught", Throwable.class).invoke(null, new Killswitch.Stopped(Killswitch.Kind.OVERFLOW, "x"));
+		Assert.assertEquals("a stop is reported by the killswitch itself, not again as caught", 3, reports().size());
+		reports.getMethod("shown", String.class).invoke(null, "The save could not be loaded");
+		List<String> names = reports();
+		Assert.assertEquals(4, names.size());
+		String[] kinds = {"CRASH", "CRASH", "CAUGHT", "SHOWN"};
+		for (int i = 0; i < 4; i++){
+			String r = read(names.get(i));
+			Assert.assertTrue("report " + i + " should be " + kinds[i] + ":\n" + r, r.startsWith("CPD-ERR 1 | v") && r.split("\n")[0].endsWith(kinds[i]));
+		}
+		Assert.assertTrue(read(names.get(3)).contains("shown: The save could not be loaded"));
+	}
+
+	@Test
+	public void aDeathSaysHowTheRunEnded() throws Exception {
+		Level level = Dungeon.level;
+		Dungeon.hero.pos = level.entrance();
+		//a boss next to the hero that was never hurt, and an enemy buried in the rock
+		Goo goo = new Goo();
+		for (int n : PathFinder.NEIGHBOURS8){
+			int c = Dungeon.hero.pos + n;
+			if (level.passable[c]){ goo.pos = c; break; }
+		}
+		level.mobs.add(goo);
+		Rat rat = new Rat();
+		for (int c = 0; c < level.length() && rat.pos <= 0; c++){
+			boolean buried = !level.passable[c] && !level.avoid[c];
+			for (int n : PathFinder.NEIGHBOURS8){
+				int x = c + n;
+				if (x < 0 || x >= level.length() || level.passable[x] || level.avoid[x]) buried = false;
+			}
+			if (buried) rat.pos = c;
+		}
+		level.mobs.add(rat);
+		Statistics.duration += 150;
+		RunLog.errorReported(new NullPointerException("in the last turns"));
+		RunLog.finished(false, goo);
+		String log = RunLog.runs().get(0);
+		for (String part : new String[]{"CPD-LOG 1 | v", "killed by Goo", "\nended: F", "bosses Goo", "out of reach: Rat",
+				"errors: 1: NullPointerException", "suspicious: ", "Goo never hurt", "error in the last 50 turns", "\nlast: "}){
+			Assert.assertTrue("the run log should say \"" + part + "\":\n" + log, log.contains(part));
+		}
 	}
 
 	// ---- actors that break the turns ----

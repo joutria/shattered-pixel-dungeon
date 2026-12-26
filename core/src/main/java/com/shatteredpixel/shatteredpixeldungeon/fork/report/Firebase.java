@@ -27,7 +27,9 @@ package com.shatteredpixel.shatteredpixeldungeon.fork.report;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Net;
+import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.watabou.noosa.Game;
 
 import java.util.Random;
 
@@ -49,6 +51,11 @@ class Firebase {
 
 	static boolean configured(){
 		return !DATABASE.isEmpty();
+	}
+
+	//on mobile data too, unless the player asked the game to use the internet only on Wi-Fi (Settings, Data)
+	static boolean canSend(){
+		return !SPDSettings.WiFi() || Game.platform.connectedToUnmeteredNetwork();
 	}
 
 	/** gateName is the gate's letter and gates how many there are: "g" and 10 make g0 to g9. */

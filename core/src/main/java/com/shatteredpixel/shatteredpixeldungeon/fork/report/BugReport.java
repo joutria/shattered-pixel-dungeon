@@ -147,6 +147,7 @@ public class BugReport {
 	public static String crashed( Throwable error ){
 		String report = trace(error) + "\n\n" + data(Dungeon.hero != null);
 		keepCrash(report);
+		ErrorReports.crashed(error);
 		return report;
 	}
 

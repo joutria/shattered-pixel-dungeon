@@ -45,7 +45,8 @@ public class RunLogSender {
 	private static final int GATES = 10; //also as in the rules
 	private static final int TRIES = 4; //gates tried for one run before leaving it for another time
 
-	private static final String ASKED = "fork_run_log_asked";
+	//asked again from v2.7.5, when the log began to say how a run ended: the last messages and the errors caught
+	private static final String ASKED = "fork_run_log_asked_2";
 	private static final String ALLOWED = "fork_run_log_send";
 
 	private static volatile boolean sending = false;
@@ -55,7 +56,7 @@ public class RunLogSender {
 	}
 
 	public static boolean allowed(){
-		return GameSettings.getBoolean(ALLOWED, false);
+		return GameSettings.getBoolean(ASKED, false) && GameSettings.getBoolean(ALLOWED, false);
 	}
 
 	public static void allow( boolean value ){
@@ -83,7 +84,7 @@ public class RunLogSender {
 
 	//one at a time, the rest follow when it arrives. With no connection they wait for the next time
 	public static synchronized void send(){
-		if (sending || !available() || !allowed() || !Game.platform.connectedToUnmeteredNetwork()) return;
+		if (sending || !available() || !allowed() || !Firebase.canSend()) return;
 		java.util.ArrayList<String> waiting = RunLog.unsent();
 		if (waiting.isEmpty()) return;
 		sending = true;

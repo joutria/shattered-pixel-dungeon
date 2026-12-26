@@ -88,6 +88,17 @@ public class ShatteredPixelDungeon extends Game {
 		}
 	}
 
+	//fork: every error the game catches counts in the run log and goes in an error report (if the player agrees)
+	@Override
+	protected void logException( Throwable tr ) {
+		try {
+			ForkHooks.errorReported(tr);
+		} catch (Throwable t) {
+			//the log below still gets it
+		}
+		super.logException(tr);
+	}
+
 	@Override
 	public void pause() {
 		ForkHooks.appPaused(true); //fork

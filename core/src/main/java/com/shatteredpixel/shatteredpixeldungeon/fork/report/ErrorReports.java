@@ -51,8 +51,8 @@ public class ErrorReports {
 	static final int MAX_LENGTH = 8000; //as in the rules
 	private static final int GATES = 5; //also as in the rules
 	private static final int TRIES = 3;
-	//the newest are kept; a game that keeps stopping in the same place sends it once
-	private static final int KEEP = 5;
+	//the newest are kept while they wait to be sent
+	private static final int KEEP = 10;
 	private static final int FRAMES = 25;
 
 	private static final String FOLDER = "fork_errors";
@@ -80,6 +80,10 @@ public class ErrorReports {
 	// ---- what a report says ----
 
 	static String report( Killswitch.Kind kind, Throwable error ){
+		return report(kind, trace(error));
+	}
+
+	private static String report( Killswitch.Kind kind, String what ){
 		String head = "CPD-ERR 1 | v" + Game.version + " (" + Game.versionCode + ") | " + kind;
 		String data;
 		try {
@@ -87,8 +91,45 @@ public class ErrorReports {
 		} catch (Throwable t){
 			data = "?";
 		}
-		String text = head + "\n" + trace(error) + "\n\n" + data;
+		String text = head + "\n" + what + "\n\n" + data;
 		return text.length() > MAX_LENGTH ? text.substring(0, MAX_LENGTH) : text;
+	}
+
+	// ---- the other errors players see ----
+
+	//what was caught this session: an error that repeats every frame is one report
+	private static final java.util.HashSet<String> caughtSeen = new java.util.HashSet<>();
+
+	//ShatteredPixelDungeon.logException: an error the game caught and went on (often a window that did nothing)
+	public static void caught( Throwable error ){
+		if (error instanceof Killswitch.Stopped) return; //the Killswitch writes its own
+		try {
+			String what = trace(error);
+			synchronized (caughtSeen){
+				if (!caughtSeen.add(sameAs("\n" + what)) || caughtSeen.size() > 50) return;
+			}
+			add(report(Killswitch.Kind.CAUGHT, what));
+		} catch (Throwable t){
+			//never report the reporting: that could go round forever
+		}
+	}
+
+	//BugReport.crashed: the crash screen, on Android and computers
+	static void crashed( Throwable error ){
+		try {
+			add(report(Killswitch.Kind.CRASH, error));
+		} catch (Throwable t){
+			//the crash screen still shows it
+		}
+	}
+
+	//WndError: an error message shown to the player, like a save that can't be loaded
+	public static void shown( String message ){
+		try {
+			add(report(Killswitch.Kind.SHOWN, "shown: " + BugReport.clean(String.valueOf(message))));
+		} catch (Throwable t){
+			//the window still shows it
+		}
 	}
 
 	//an overflow repeats the same few calls a thousand times: they are written once, with how often they repeat
@@ -151,10 +192,13 @@ public class ErrorReports {
 		return what;
 	}
 
+	//every stop, crash and error message is its own report. A caught error waiting already is not added again
 	static synchronized void add( String report ){
 		ArrayList<String> waiting = waiting();
-		for (String w : waiting){
-			if (sameAs(read(w)).equals(sameAs(report))) return;
+		if (report.split("\n", 2)[0].endsWith("| " + Killswitch.Kind.CAUGHT)){
+			for (String w : waiting){
+				if (sameAs(read(w)).equals(sameAs(report))) return;
+			}
 		}
 		folder().mkdirs();
 		String name = String.format(java.util.Locale.ENGLISH, "%013d-%03d.txt", System.currentTimeMillis(), ++added % 1000);
@@ -218,7 +262,7 @@ public class ErrorReports {
 
 	//one at a time, oldest first. With no connection they wait for the next time
 	public static synchronized void send(){
-		if (sending || !available() || !allowed() || !Game.platform.connectedToUnmeteredNetwork()) return;
+		if (sending || !available() || !allowed() || !Firebase.canSend()) return;
 		ArrayList<String> waiting = waiting();
 		if (waiting.isEmpty()) return;
 		sending = true;

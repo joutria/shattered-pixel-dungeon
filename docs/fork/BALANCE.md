@@ -89,11 +89,17 @@ that finds its gates closed stays on the phone and is sent another time.
 - What is left: someone could fill the gates with made-up runs, which delays the real ones and dirties the data. Look for
   many runs at an even pace before trusting a set, and delete them in the console.
 - `GATES` and `MAX_LENGTH` in `RunLogSender` must match the rules.
-- **Error reports** (`ErrorReports`, written when the Killswitch stops the game, sent only if the player agrees) use the
+- Since v2.7.5 a run's log also says how it ended, after the first line: `ended:` the floor, mode, turns on that floor,
+  the bosses still standing with their health and the enemies the hero could not walk to; `errors:` how many errors the
+  game caught during the run and the first kinds; `suspicious:` what looks like a bug (a boss never hurt after 100 turns
+  on its floor, a boss or enemies out of reach, an error in the last 50 turns, an unknown killer); `last:` the last
+  messages of the game log. Every death and victory is sent, if the player agreed (asked again in v2.7.5 for that).
+- **Error reports** (`ErrorReports`: every Killswitch stop, crash screen, error message (`WndError`) and error the game
+  caught (one per kind and session), sent only if the player agrees) use the
   same database with their own node and gates: `reports/` with `r0` to `r4`, one report per gate per hour, up to 8000
   characters, starting with `CPD-ERR 1 | v`. That is 120 a day at most, about 1 MB, so they can't fill the free plan
   either. `GATES` and `MAX_LENGTH` in `ErrorReports` must match the rules. Each report starts with the version and what
-  stopped (`ENDLESS_TURNS`, `OVERFLOW`, `STUCK_TURN`, `STUCK_SCREEN`, `STUCK_SPRITE`), then where in the code, then the
+  stopped (`ENDLESS_TURNS`, `OVERFLOW`, `STUCK_TURN`, `STUCK_SCREEN`, `STUCK_SPRITE`, or `CRASH`, `SHOWN`, `CAUGHT`), then where in the code, then the
   run's data, like "Report a bug".
 - Changing the rules: they are published by hand in the console. `try.sh`, next to them, tries them first with Firebase's
   emulator.

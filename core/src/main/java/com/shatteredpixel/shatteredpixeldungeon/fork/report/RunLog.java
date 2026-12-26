@@ -35,7 +35,13 @@ import com.shatteredpixel.shatteredpixeldungeon.fork.allies.AllyOrders;
 import com.shatteredpixel.shatteredpixeldungeon.fork.fate.Gem;
 import com.shatteredpixel.shatteredpixeldungeon.fork.fate.Sockets;
 import com.shatteredpixel.shatteredpixeldungeon.fork.regions.ForkRegions;
+import com.shatteredpixel.shatteredpixeldungeon.fork.farewell.Farewell;
+import com.shatteredpixel.shatteredpixeldungeon.fork.rush.Rush;
+import com.shatteredpixel.shatteredpixeldungeon.fork.tutorial.Tutorial;
+import com.shatteredpixel.shatteredpixeldungeon.fork.workshop.Workshop;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.ui.GameLog;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
@@ -109,6 +115,10 @@ public class RunLog {
 	private static int lastHP = -1;   //health after the last thing noted, to notice healing from anywhere else
 	private static int beforeHP = -1;
 	private static boolean dev = false;
+	//errors the game caught while this run was played: how many, when the last one was, and the first few kinds
+	private static final ArrayList<String> errors = new ArrayList<>();
+	private static int errorCount = 0;
+	private static float lastError = -1;
 
 	private static boolean on(){
 		return ForkSettings.on(ForkSettings.Feature.RUN_LOG);
@@ -123,6 +133,37 @@ public class RunLog {
 		since = 0;
 		lastHP = beforeHP = -1;
 		dev = false;
+		synchronized (errors){
+			errors.clear();
+			errorCount = 0;
+			lastError = -1;
+		}
+	}
+
+	//ShatteredPixelDungeon.logException, from any thread
+	public static void errorReported( Throwable t ){
+		if (Dungeon.hero == null) return;
+		String what = signature(t);
+		synchronized (errors){
+			errorCount++;
+			lastError = Statistics.duration;
+			if (errors.size() < 5 && !errors.contains(what)) errors.add(what);
+		}
+	}
+
+	//the deepest cause and the first place in the game's code
+	static String signature( Throwable t ){
+		Throwable root = t;
+		for (int i = 0; i < 5 && root.getCause() != null; i++) root = root.getCause();
+		if (t instanceof Killswitch.Stopped) return "killswitch " + ((Killswitch.Stopped) t).kind;
+		String at = "";
+		for (StackTraceElement f : root.getStackTrace()){
+			if (f.getClassName().startsWith("com.shatteredpixel")){
+				at = " at " + f.getClassName().substring(f.getClassName().lastIndexOf('.') + 1) + "." + f.getMethodName() + ":" + f.getLineNumber();
+				break;
+			}
+		}
+		return root.getClass().getSimpleName() + at;
 	}
 
 	//every time the hero sets foot on a floor, also when a saved run is loaded
@@ -209,6 +250,11 @@ public class RunLog {
 		b.put("floors", (Collection<Floor>) new ArrayList<>(floors.values()));
 		b.put("dev", dev);
 		b.put("since", since);
+		synchronized (errors){
+			b.put("errors", errors.toArray(new String[0]));
+			b.put("error_count", errorCount);
+			b.put("last_error", lastError);
+		}
 		quests.put(NODE, b);
 	}
 
@@ -220,6 +266,12 @@ public class RunLog {
 		}
 		dev = b.getBoolean("dev");
 		since = b.getFloat("since");
+		synchronized (errors){
+			String[] e = b.getStringArray("errors");
+			if (e != null) java.util.Collections.addAll(errors, e);
+			errorCount = b.getInt("error_count");
+			lastError = b.contains("last_error") ? b.getFloat("last_error") : -1;
+		}
 	}
 
 	// ---- as text ----
@@ -246,6 +298,7 @@ public class RunLog {
 				.append(" | challenges ").append(Challenges.activeChallenges());
 		if (dev) sb.append(" | dev menu");
 		if (floors.values().iterator().next().shown > 1) sb.append(" | log started late");
+		ending(sb, !end.equals("playing"), end);
 		sb.append("\ngear: ");
 		String sep = "";
 		for (Item i : new Item[]{ hero.belongings.weapon, hero.belongings.armor, hero.belongings.artifact,
@@ -271,6 +324,109 @@ public class RunLog {
 			top(sb, " | healed ", f.healed);
 		}
 		return sb.toString();
+	}
+
+	// ---- how it ended: where, against whom, and what looks wrong ----
+
+	private interface Part { String get() throws Exception; }
+
+	private static String safe( Part part ){
+		try {
+			String s = part.get();
+			return s == null ? "-" : s;
+		} catch (Throwable t){
+			return "?";
+		}
+	}
+
+	private static void ending( StringBuilder sb, boolean over, String end ){
+		final Hero hero = Dungeon.hero;
+		final Level level = Dungeon.level;
+		ArrayList<String> flags = new ArrayList<>();
+		sb.append(over ? "\nended: F" : "\nnow: F").append(safe(() -> "" + ForkRegions.displayDepth()))
+				.append(" (").append(Dungeon.depth).append('/').append(Dungeon.branch)
+				.append(level == null ? "" : " " + level.getClass().getSimpleName()).append(')')
+				.append(" | mode ").append(safe(RunLog::mode))
+				.append(" | turns on floor ").append(now == null ? 0 : Math.round(now.turns));
+		if (end.endsWith(" ?")) flags.add("unknown killer");
+
+		//bosses still standing, and enemies the hero could never walk to
+		StringBuilder bosses = new StringBuilder(), away = new StringBuilder();
+		try {
+			boolean[] reach = reach(level, hero.pos);
+			for (Mob m : level.mobs.toArray(new Mob[0])){
+				if (!m.isAlive()) continue;
+				boolean boss = Char.hasProp(m, Char.Property.BOSS) || Char.hasProp(m, Char.Property.MINIBOSS);
+				if (boss){
+					bosses.append(bosses.length() > 0 ? ", " : "").append(name(m)).append(' ').append(m.HP).append('/').append(m.HT);
+					if (m.HP >= m.HT && now != null && now.turns > 100) flags.add(name(m) + " never hurt");
+				}
+				if (m.alignment == Char.Alignment.ENEMY && !m.flying && m.pos >= 0 && m.pos < reach.length && !reach[m.pos]){
+					if (away.length() < 200) away.append(away.length() > 0 ? ", " : "").append(name(m));
+					if (boss) flags.add(name(m) + " out of reach");
+				}
+			}
+		} catch (Throwable t){
+			bosses.append('?');
+		}
+		if (bosses.length() > 0) sb.append(" | bosses ").append(bosses);
+		if (away.length() > 0){
+			sb.append(" | out of reach: ").append(away);
+			flags.add("enemies out of reach");
+		}
+
+		synchronized (errors){
+			if (errorCount > 0){
+				sb.append("\nerrors: ").append(errorCount).append(": ").append(String.join("; ", errors));
+				if (lastError >= 0 && Statistics.duration - lastError < 50) flags.add("error in the last 50 turns");
+			}
+		}
+		if (!flags.isEmpty()) sb.append("\nsuspicious: ").append(String.join(", ", flags));
+		if (over) sb.append("\nlast: ").append(safe(RunLog::lastMessages));
+	}
+
+	private static String mode(){
+		if (Dungeon.daily) return "daily";
+		if (Rush.in()) return "boss rush";
+		if (Tutorial.in()) return "tutorial";
+		if (Workshop.in()) return "workshop";
+		if (Farewell.in()) return "farewell";
+		return "normal";
+	}
+
+	//cells the hero can walk to, without the shared PathFinder, which the turns may be using
+	private static boolean[] reach( Level level, int from ){
+		int w = level.width(), len = level.length();
+		boolean[] seen = new boolean[len];
+		if (from < 0 || from >= len) return seen;
+		int[] queue = new int[len];
+		int head = 0, tail = 0;
+		queue[tail++] = from;
+		seen[from] = true;
+		while (head < tail){
+			int c = queue[head++];
+			for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++){
+				int x = c % w + dx, y = c / w + dy;
+				if (x < 0 || y < 0 || x >= w || (dx == 0 && dy == 0)) continue;
+				int n = y * w + x;
+				if (n >= len || seen[n]) continue;
+				seen[n] = true;
+				if (level.passable[n] || level.avoid[n]) queue[tail++] = n;
+			}
+		}
+		return seen;
+	}
+
+	//the last lines of the game's log, which say what happened in the last turns
+	private static String lastMessages(){
+		String[] lines = GameLog.recent().split("\n");
+		ArrayList<String> out = new ArrayList<>();
+		for (int i = lines.length - 1; i >= 0 && out.size() < 6; i--){
+			String l = lines[i].trim();
+			if (l.isEmpty()) continue;
+			out.add(0, l.length() > 90 ? l.substring(0, 90) + "..." : l);
+		}
+		return String.join(" / ", out);
 	}
 
 	private static String gear( Item item ){

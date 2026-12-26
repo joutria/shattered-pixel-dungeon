@@ -42,6 +42,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.ArmorAbili
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.fork.report.ErrorReports;
 import com.shatteredpixel.shatteredpixeldungeon.fork.report.Killswitch;
 import com.shatteredpixel.shatteredpixeldungeon.fork.report.Rescue;
 import com.shatteredpixel.shatteredpixeldungeon.fork.abyss.Abyss;
@@ -393,6 +394,17 @@ public class ForkHooks {
 
 	public static void renderStopped( VirtualMachineError e ){
 		Killswitch.renderStopped(e);
+	}
+
+	//ShatteredPixelDungeon.logException: an error the game caught
+	public static void errorReported( Throwable t ){
+		RunLog.errorReported(t);
+		ErrorReports.caught(t);
+	}
+
+	//WndError: an error message shown to the player
+	public static void errorShown( String message ){
+		ErrorReports.shown(message);
 	}
 
 	//Dungeon.deleteGame
