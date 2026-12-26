@@ -8,10 +8,12 @@ phone. The bot plays the real desktop game on a virtual phone screen, like a car
 - **play**: random but plausible moves on every floor, every item handed out and used, every window's buttons
   pressed, saving and continuing now and then. 10 minutes reach about 20 floors.
 - **ui**: opens the screens and windows on its list in `Ui.java` (most of SPD's, 9 of the fork's 28 window files)
-  and every item's window, and checks their layout. Random play reaches some of the rest; the tutorial and its
-  windows are not covered yet.
+  and every item's window, and checks their layout. Random play reaches some of the rest; of the tutorial, only `tutorial` mode's first room.
 - **scenario=mine** (with play): goes straight to the blacksmith's mine with the gnoll quest, digs to the gnoll
   geomancer, fights its sappers and kills it, then keeps playing. Added after a player's game froze there (v2.7, floor 22).
+- **tutorial**: the tutorial's first room with real taps, as a phone sends them: the magnifying glass and then the
+  statue, then pressing and holding the statue. Each must open the plaque and count for the room. It also checks that
+  no tutorial enemy is cunning (they could call for help). Added after a player couldn't get past that room on a phone.
 - **continue**: continues a run saved by an older version (`saveAt=FLOOR` saves one).
 
 It fails (`verdict.py`) on any error the game reports, a freeze (the hero waits more than 2000 frames, or the game
