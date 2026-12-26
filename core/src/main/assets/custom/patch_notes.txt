@@ -4,6 +4,8 @@
 # ICON or ITEM name | título | texto | title | text      is one change
 
 = v2.7 | 2026-12-26 | Fiestas y el taller | Holidays and the workshop
+== v2.7.5
+ICON WARNING | Un freno para los atascos | Si el juego se queda _atascado_ (turnos que dan vueltas sin fin, efectos que se desatan unos a otros o la pantalla congelada), ahora _se detiene solo_ sin tocar tu último guardado y guarda aparte el momento en que se detuvo: en la pantalla de inicio eliges desde cuál seguir. Si una criatura no termina de moverse, los turnos siguen solos. Si aceptas, envía un _informe del error_ para que se arregle. | A brake for freezes | If the game gets _stuck_ (turns that go round without end, effects that keep setting each other off, or a frozen screen), it now _stops itself_ without touching your last save and keeps the moment it stopped apart: on the title screen you choose which one to continue from. If a creature never finishes moving, the turns go on by themselves. If you agree, it sends an _error report_ so it can be fixed.
 == v2.7.4
 ICON REPEAT | Repetir la sala, también en tutoriales empezados | Si ya estabas en una sala del tutorial antes de que existiera el botón de _repetir_, te devolvía a la sala tal como la habías dejado. Ahora la prepara _de nuevo_: en la del aceite vuelven las ratas dormidas, la poción de fuego y el abismo. | Retry the room, in tutorials already in progress too | If you were already in a room of the tutorial before the _retry_ button existed, it took you back to the room just as you had left it. Now it sets it up _anew_: in the oil room, the sleeping rats, the fire potion and the chasm are back.
 == v2.7.3

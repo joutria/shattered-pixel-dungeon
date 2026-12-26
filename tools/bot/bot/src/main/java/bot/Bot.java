@@ -84,7 +84,16 @@ public class Bot extends ShatteredPixelDungeon {
 		rnd = new Random(Long.parseLong(arg.getOrDefault("seed", "1")));
 		started = System.currentTimeMillis();
 
-		Thread.setDefaultUncaughtExceptionHandler((t, e) -> error("uncaught in " + t.getName(), e));
+		Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+			//scenario=freeze-turn: the killswitch closes the game through its crash screen, as it does for players
+			if (self != null && self.expectedStop(e)){
+				say("scenario freeze: the game closed, its copy " + (FileUtils.fileExists("game99/rescue.dat") ? "was kept" : "is MISSING"));
+				if (!FileUtils.fileExists("game99/rescue.dat")) error("scenario", new IllegalStateException("the stopped run was not kept"));
+				self.finish("the killswitch closed the game");
+				return;
+			}
+			error("uncaught in " + t.getName(), e);
+		});
 
 		Game.version = arg.getOrDefault("version", "9.9.9-INDEV");
 		Game.versionCode = 100000;
@@ -135,7 +144,8 @@ public class Bot extends ShatteredPixelDungeon {
 		}, "bot watchdog");
 		watchdog.setDaemon(true);
 		watchdog.start();
-		new Lwjgl3Application(new Bot(), config);
+		self = new Bot();
+		new Lwjgl3Application(self, config);
 	}
 
 	public Bot(){ super(new DesktopPlatformSupport()); }
@@ -179,6 +189,7 @@ public class Bot extends ShatteredPixelDungeon {
 
 	@Override
 	protected void logException(Throwable tr){
+		if (expectedStop(tr)) return;
 		error("reported by the game", tr);
 	}
 
@@ -207,7 +218,7 @@ public class Bot extends ShatteredPixelDungeon {
 		try {
 			super.render();
 		} catch (Throwable t){
-			error("render/update", t);
+			if (!expectedStop(t)) error("render/update", t);
 		}
 		if (done) return;
 		try {
@@ -342,6 +353,7 @@ public class Bot extends ShatteredPixelDungeon {
 	}
 
 	void play(Scene s) throws Exception {
+		if (freezeOutside(s)) return;
 		if (!(s instanceof GameScene)){
 			notReady++;
 			if (notReady % 300 == 0 && s != null){
@@ -440,7 +452,7 @@ public class Bot extends ShatteredPixelDungeon {
 
 		if (!hero.ready){
 			notReady++;
-			if (notReady == 2000){
+			if (notReady == 2000 && !freezing()){
 				shot("hero-not-ready-" + Dungeon.depth);
 				StringBuilder dump = new StringBuilder();
 				for (Map.Entry<Thread, StackTraceElement[]> e : Thread.getAllStackTraces().entrySet()){
@@ -662,6 +674,118 @@ public class Bot extends ShatteredPixelDungeon {
 
 	// ---------------------------------------------------------------- scenarios
 
+	//scenario=freeze-endless|overflow|turn|sprite: breaks the turns with the dev menu's killswitch tests. The game must stop
+	//(or, for the sprite, go on by itself), keep the run, and continue from the moment it stopped when asked on the title
+	static volatile Bot self;
+	int freezePhase = 0, freezeLvl, freezeDepth, freezeBranch, freezeFrame;
+	volatile boolean stopSeen = false;
+
+	String freezeKind(){
+		switch (arg.getOrDefault("scenario", "").replace("freeze-", "")){
+			case "endless": return "ENDLESS_TURNS";
+			case "overflow": return "OVERFLOW";
+			case "turn": return "STUCK_TURN";
+			case "sprite": return "STUCK_SPRITE";
+			default: return null;
+		}
+	}
+
+	boolean freezing(){
+		return freezeKind() != null && freezePhase > 0 && freezePhase < 9;
+	}
+
+	//the stop the scenario asked for is what it checks, not an error
+	boolean expectedStop(Throwable t){
+		//the game's loop may wrap it
+		while (t != null && !(t instanceof com.shatteredpixel.shatteredpixeldungeon.fork.report.Killswitch.Stopped)) t = t.getCause();
+		if (!(t instanceof com.shatteredpixel.shatteredpixeldungeon.fork.report.Killswitch.Stopped) || freezeKind() == null) return false;
+		if (!((com.shatteredpixel.shatteredpixeldungeon.fork.report.Killswitch.Stopped) t).kind.name().equals(freezeKind())) return false;
+		if (!stopSeen) say("scenario freeze: the game stopped: " + t.getMessage());
+		stopSeen = true;
+		return true;
+	}
+
+	boolean freeze(Hero hero, String kind) throws Exception {
+		switch (freezePhase){
+			case 0:
+				if (heroActions < 40) return false;
+				lastAction = "save, then break the turns: " + kind;
+				Dungeon.saveAll(); //the last normal save
+				hero.lvl += 3; //played since then: only the moment it stopped has it
+				freezeLvl = hero.lvl; freezeDepth = Dungeon.depth; freezeBranch = Dungeon.branch; freezeFrame = frame;
+				com.shatteredpixel.shatteredpixeldungeon.fork.dev.DevFreeze.valueOf(kind.toUpperCase(java.util.Locale.ENGLISH)).run();
+				say("scenario freeze: " + kind + " on " + freezeDepth + "/" + freezeBranch + ", hero level " + freezeLvl);
+				freezePhase = 1;
+				return true;
+			case 1:
+				if (kind.equals("sprite") && stopSeen){
+					if (com.shatteredpixel.shatteredpixeldungeon.fork.report.Killswitch.tripped()){
+						error("scenario", new IllegalStateException("a stuck sprite stopped the game"));
+					} else {
+						say("scenario freeze: the sprite was put right and the turns go on");
+					}
+					freezePhase = 9;
+					return false;
+				}
+				if (frame - freezeFrame > 20000){
+					error("scenario", new IllegalStateException("the game did not stop after " + kind));
+					freezePhase = 9;
+				}
+				//the broken actor acts once the hero does: keep playing
+				return false;
+			case 3:
+				if (hero.lvl == freezeLvl && Dungeon.depth == freezeDepth && Dungeon.branch == freezeBranch){
+					say("scenario freeze: continued from the moment it stopped, hero level " + hero.lvl);
+				} else {
+					error("scenario", new IllegalStateException("continued at level " + hero.lvl + " on " + Dungeon.depth + "/"
+							+ Dungeon.branch + ", expected level " + freezeLvl + " on " + freezeDepth + "/" + freezeBranch));
+				}
+				freezePhase = 9;
+				return false;
+			default:
+				return false;
+		}
+	}
+
+	//the title after a stop: the rescue question, then the error report question, then continue the run
+	int freezeWait = 0;
+	boolean freezeOutside(Scene s) throws Exception {
+		if (freezeKind() == null || (freezePhase != 1 && freezePhase != 2)) return false;
+		if (!(s instanceof TitleScene)) return false;
+		if (++freezeWait % 30 != 0) return true;
+		Window w = topWindow(s);
+		if (w == null){
+			if (freezePhase == 2){
+				lastAction = "continue the run after the stop";
+				GamesInProgress.curSlot = 1;
+				InterlevelScene.mode = InterlevelScene.Mode.CONTINUE;
+				Game.switchScene(InterlevelScene.class);
+				freezePhase = 3;
+			} else if (freezeWait > 600){
+				error("scenario", new IllegalStateException("no question about the stopped run on the title"));
+				freezePhase = 9;
+			}
+			return true;
+		}
+		String moment = com.shatteredpixel.shatteredpixeldungeon.messages.Messages.get(com.shatteredpixel.shatteredpixeldungeon.fork.report.Rescue.class, "moment");
+		String no = com.shatteredpixel.shatteredpixeldungeon.messages.Messages.get(com.shatteredpixel.shatteredpixeldungeon.fork.report.ErrorReports.class, "no");
+		List<Button> bs = new ArrayList<>();
+		Layout.buttons(w, bs);
+		Layout.check(w, w.getClass().getName().replace("com.shatteredpixel.shatteredpixeldungeon.", "") + " (title)");
+		for (Button b : bs){
+			String label = Layout.label(b);
+			if (label.equals(moment) || label.equals(no)){
+				shot("freeze-title-" + (label.equals(moment) ? "rescue" : "reports"));
+				lastAction = "press " + label + " on the title";
+				if (label.equals(moment)) freezePhase = 2;
+				Method click = Button.class.getDeclaredMethod("onClick"); click.setAccessible(true); click.invoke(b);
+				return true;
+			}
+		}
+		say("scenario freeze: a window on the title without the expected buttons: " + w.getClass().getName());
+		return true;
+	}
+
 	int phase = 0, geoHits = 0;
 
 	void near(Hero hero, int pos){
@@ -696,6 +820,8 @@ public class Bot extends ShatteredPixelDungeon {
 
 	//scenario=mine: the blacksmith's gnoll quest, straight to the mine, and the geomancer killed by the hero
 	boolean scenario(Hero hero) throws Exception {
+		String sc = arg.getOrDefault("scenario", "");
+		if (sc.startsWith("freeze-")) return freeze(hero, sc.substring(7));
 		if (!"mine".equals(arg.get("scenario"))) return false;
 		Class<?> q = Class.forName("com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Blacksmith$Quest");
 		if (phase == 0){

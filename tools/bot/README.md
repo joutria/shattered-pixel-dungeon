@@ -12,6 +12,9 @@ phone. The bot plays the real desktop game on a virtual phone screen, like a car
   windows are not covered yet.
 - **scenario=mine** (with play): goes straight to the blacksmith's mine with the gnoll quest, digs to the gnoll
   geomancer, fights its sappers and kills it, then keeps playing. Added after a player's game froze there (v2.7, floor 22).
+- **scenario=freeze-endless|overflow|turn|sprite** (with play): breaks the turns with the dev menu's Killswitch tests
+  after 40 hero actions. The game must stop by itself, ask on the title which copy to continue from, and continue from the
+  moment it stopped (for `turn` it closes, as for players, with its copy kept; for `sprite` the turns go on by themselves).
 - **continue**: continues a run saved by an older version (`saveAt=FLOOR` saves one).
 
 It fails (`verdict.py`) on any error the game reports, a freeze (the hero waits more than 2000 frames, or the game

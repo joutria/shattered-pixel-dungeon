@@ -1,6 +1,6 @@
 # Privacy policy of Crossroads Pixel Dungeon
 
-_Draft for the Google Play listing: the owner checks it before publishing it. Last change: 24 December 2026._
+_Draft for the Google Play listing: the owner checks it before publishing it. Last change: 26 December 2026._
 
 Crossroads Pixel Dungeon is a free, open-source game (GPLv3) based on Shattered Pixel Dungeon. It has no accounts, no
 ads and no in-app purchases.
@@ -12,6 +12,14 @@ that you make in Settings, Data, Backup & Restore is written to the folder you c
 what hurt and healed them, floor by floor) to a database used to balance the game. It asks first, you can change your answer in the
 run log window, and nothing is sent until you say yes. The notes contain no name, account, device identifier, contact
 or location.
+
+**Error reports, only if you agree.** When the game gets stuck or overflows, it stops itself and writes a report of
+the error. It can send that report to the same database, for the developer to fix the error. The report holds where in the
+game's code the error happened, the game's version, your phone's model and Android version (or your computer's operating
+system), the screen size and language, your hero, floor, dungeon seed and turn, the game options you changed and the last
+lines of the game's message log. It contains no name, account, device identifier, contact or location. The game asks
+first, apart from the run logs, you can change your answer in "Report a bug", and nothing is sent until you say yes. If
+you say no, the reports waiting on your device are deleted.
 
 **News.** The News screen reads the game's public release list from GitHub. As with any website, GitHub sees the
 request's internet address; see GitHub's privacy statement.

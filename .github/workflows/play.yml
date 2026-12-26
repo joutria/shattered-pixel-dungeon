@@ -30,6 +30,10 @@ jobs:
             args: mode=play lang=es w=675 h=1200 scale=5 minutes=10 features=all
           - name: mine-es-144x256
             args: mode=play scenario=mine lang=es w=720 h=1280 scale=5 minutes=8 features=default
+          - name: freeze-endless-en
+            args: mode=play scenario=freeze-endless lang=en w=720 h=1280 scale=5 minutes=2 features=default
+          - name: freeze-turn-es
+            args: mode=play scenario=freeze-turn lang=es w=675 h=1200 scale=5 minutes=2 features=default
           - name: ui-es-135x240
             args: mode=ui lang=es w=675 h=1200 scale=5 minutes=15
     steps:

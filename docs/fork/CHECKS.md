@@ -30,6 +30,10 @@ that ignored them would pass while the game breaks (`Headless.reported` holds th
 - **ItemsTest** (artifact levels, bag sizes, the hollow rose), **ItemLinksTest** (items that join), **SkillsTest** and
   **TrinketSkillsTest** (what becomes an ability, also in older saves), **BossStrengthTest** (bosses that grow with
   their region) and **ExpeditionTest** (the surveyor's log) check one system each.
+- **KillswitchTest** forces each way the game can get stuck on an actor thread like the game's: turns that never let
+  time move on, an overflow, one turn that never ends, a frame that never ends (and one in the background, which must not
+  count) and a sprite that never arrives. Each must be stopped (the sprite only put right), reported once, and leave the
+  last normal save untouched with the moment it stopped beside it, which can be put back.
 - **TextsTest** reads the compiled game for the text keys the code asks for, asks every item, creature, trap,
   plant and visible buff for its name and description, and compares `custom.properties` with
   `custom_es.properties` (same keys, same `%s` and `%d`). Keys built while playing can only be seen if they

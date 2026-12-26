@@ -32,8 +32,22 @@ p delete_run "{\"runs/${K}0\":null}" 401
 p delete_gate '{"gates/g3":null}' 401
 p wipe '{"runs":null}' 401
 p elsewhere '{"x":1}' 401
+# error reports (ErrorReports.java): their own node and gates, r0 to r4
+rep(){ echo "\"reports/$1\":{\"log\":\"${3:-CPD-ERR 1 | v2.7.5 (950) | OVERFLOW\\njava.lang.StackOverflowError}\",\"at\":${4:-$T},\"gate\":\"$2\"}"; }
+rgate(){ echo "\"rgates/$1\":{\"run\":\"$2\",\"at\":${3:-$T}}"; }
+M=$(head -c 7975 /dev/zero | tr '\0' x)
+p report "{$(rep ${K}5 r1),$(rgate r1 ${K}5)}" 200
+p report_same_gate "{$(rep ${K}6 r1),$(rgate r1 ${K}6)}" 401
+p report_other_gate "{$(rep ${K}6 r4),$(rgate r4 ${K}6)}" 200
+p report_gate_out_of_range "{$(rep ${K}7 r5),$(rgate r5 ${K}7)}" 401
+p report_through_run_gate "{$(rep ${K}7 g8),$(gate g8 ${K}7)}" 401
+p report_not_a_report "{$(rep ${K}7 r2 'CPD-LOG 1 | v2'),$(rgate r2 ${K}7)}" 401
+p report_too_long "{$(rep ${K}7 r2 "CPD-ERR 1 | v2$M$M"),$(rgate r2 ${K}7)}" 401
+p report_max_size "{$(rep ${K}7 r2 "CPD-ERR 1 | v2$M"),$(rgate r2 ${K}7)}" 200
+p run_through_report_gate "{$(run ${K}8 r3),$(rgate r3 ${K}8)}" 401
+p delete_report "{\"reports/${K}5\":null}" 401
 get(){ echo "$1 want 401 got $2 $([ $2 = 401 ] && echo ok || echo BAD)"; }
 get old_game $(curl -s -o /dev/null -w "%{http_code}" -X POST "localhost:9000/runs.json?$NS" -d "{\"log\":\"CPD-LOG 1 | v1\",\"at\":$T}")
-for x in runs gates ""; do get "read /$x" $(curl -s -o /dev/null -w "%{http_code}" "localhost:9000/$x.json?$NS"); done
+for x in runs gates reports rgates ""; do get "read /$x" $(curl -s -o /dev/null -w "%{http_code}" "localhost:9000/$x.json?$NS"); done
 curl -s -o /dev/null -X PUT -H "Authorization: Bearer owner" "localhost:9000/gates/g3/at.json?$NS" -d $(( ($(date +%s)-3601)*1000 ))
 p gate_after_an_hour "{$(run ${K}4 g3),$(gate g3 ${K}4)}" 200
