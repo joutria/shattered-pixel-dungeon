@@ -4,6 +4,8 @@
 # ICON or ITEM name | título | texto | title | text      is one change
 
 = v2.7 | 2026-12-26 | Fiestas y el taller | Holidays and the workshop
+== v2.7.12
+ICON RANKINGS | Cada héroe en su lugar | En la pantalla de héroes, los diez héroes prestados ya no son un sprite ampliado sobre un fondo oscuro: cada uno aparece en un _lugar de su historia_, como la cueva del Gnoll, la torre de la Hechicera o el reloj del Cronomante. En el móvil en vertical el héroe queda _encima de los botones_. | Each hero in their place | On the hero screen, the ten borrowed heroes are no longer a blown-up sprite on a dark background: each one stands in _a place from their story_, like the Gnoll's cave, the Sorceress's tower or the Time Shifter's clock. On a phone held upright the hero now shows _above the buttons_.
 == v2.7.7
 ICON MAGNIFY | La estatua del tutorial, con la lupa | La primera sala del tutorial enseña a mirar con la _lupa_: tócala y luego toca la estatua. Mantener pulsado sigue valiendo también. Y en el tutorial ningún enemigo es _astuto_, así que ninguno chilla llamando a los suyos. | The tutorial's statue, with the magnifying glass | The first room of the tutorial teaches looking with the _magnifying glass_: tap it, then tap the statue. Pressing and holding still works too. And no enemy in the tutorial is _cunning_, so none of them screeches for help.
 == v2.7.6

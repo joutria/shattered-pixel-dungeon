@@ -250,16 +250,16 @@ public class Assets {
 		public static final String HUNTRESS = "splashes/huntress.jpg";
 		public static final String DUELIST  = "splashes/duelist.jpg";
 		public static final String CLERIC   = "splashes/cleric.jpg";
-		public static final String FORK_SORCERESS   = "splashes/fork_sorceress.jpg";
-		public static final String FORK_EXILE       = "splashes/fork_exile.jpg";
-		public static final String FORK_NECROMANCER = "splashes/fork_necromancer.jpg";
-		public static final String FORK_ELF         = "splashes/fork_elf.jpg";
-		public static final String FORK_GNOLL = "splashes/fork_gnoll.jpg";
-		public static final String FORK_DOCTOR = "splashes/fork_doctor.jpg";
-		public static final String FORK_HIGH_PRIEST = "splashes/fork_high_priest.jpg";
-		public static final String FORK_CONJURER = "splashes/fork_conjurer.jpg";
-		public static final String FORK_RAT_KING = "splashes/fork_rat_king.jpg";
-		public static final String FORK_TIME_SHIFTER = "splashes/fork_time_shifter.jpg";
+		public static final String FORK_SORCERESS   = "splashes/fork_sorceress.png";
+		public static final String FORK_EXILE       = "splashes/fork_exile.png";
+		public static final String FORK_NECROMANCER = "splashes/fork_necromancer.png";
+		public static final String FORK_ELF         = "splashes/fork_elf.png";
+		public static final String FORK_GNOLL = "splashes/fork_gnoll.png";
+		public static final String FORK_DOCTOR = "splashes/fork_doctor.png";
+		public static final String FORK_HIGH_PRIEST = "splashes/fork_high_priest.png";
+		public static final String FORK_CONJURER = "splashes/fork_conjurer.png";
+		public static final String FORK_RAT_KING = "splashes/fork_rat_king.png";
+		public static final String FORK_TIME_SHIFTER = "splashes/fork_time_shifter.png";
 
 		public static final String SEWERS   = "splashes/sewers.jpg";
 		public static final String PRISON   = "splashes/prison.jpg";
