@@ -108,8 +108,10 @@ public class Rush {
 			ForkQuests.set(KEY, 1);
 			Dungeon.depth = depth(1);
 			Dungeon.branch = BRANCH;
+			if (Comeback.chosen != null) Comeback.chosen.apply();
 		}
 		picked = false;
+		Comeback.chosen = null;
 	}
 
 	//stages count from 1 and never end
@@ -128,13 +130,21 @@ public class Rush {
 
 	//which boss a stage has: the list first, then any of them, never the same twice in a row
 	static int bossOf( int stage ){
+		return bossOf(stage, Dungeon.seed);
+	}
+
+	private static int bossOf( int stage, long seed ){
 		if (stage <= COUNT) return stage - 1;
-		return (int)(((Dungeon.seed % 1000 + 1000) % 1000 + stage*7L) % COUNT);
+		return (int)(((seed % 1000 + 1000) % 1000 + stage*7L) % COUNT);
+	}
+
+	static Mob newBoss( int stage ){
+		return newBoss(stage, Dungeon.seed);
 	}
 
 	@SuppressWarnings("unchecked")
-	static Mob newBoss( int stage ){
-		return Reflection.newInstance((Class<? extends Mob>) STAGES[bossOf(stage)][0]);
+	static Mob newBoss( int stage, long seed ){
+		return Reflection.newInstance((Class<? extends Mob>) STAGES[bossOf(stage, seed)][0]);
 	}
 
 	//AscensionChallenge.statModifier: past the list, every boss grows from its own depth up to the stage's
@@ -184,7 +194,7 @@ public class Rush {
 			if (m != mob && m.isAlive() && m.alignment == Char.Alignment.ENEMY) m.die(null);
 		}
 		int stage = stage();
-		ForkQuests.set("rush_beaten", Math.max(stage, ForkQuests.get("rush_beaten")));
+		beaten(stage);
 		GLog.p(Messages.get(Rush.class, stage == COUNT ? "all_done" : "cleared"));
 		final ArrayList<Item> rewards = TempleTreasure.rewards();
 		final String title = Messages.titleCase(mob.name()), text = Messages.get(RegionBoss.class, "reward");
@@ -196,8 +206,18 @@ public class Rush {
 		});
 	}
 
+	static void beaten( int stage ){
+		ForkQuests.set("rush_beaten", Math.max(stage, ForkQuests.get("rush_beaten")));
+	}
+
 	//ForkWorld.closed
 	public static boolean shut( LevelTransition t ){
+		//a hero who came back to a lost fight has no camps above to plunder again
+		if (Dungeon.level instanceof RushLevel && t.type == LevelTransition.Type.REGULAR_ENTRANCE
+				&& !Dungeon.levelHasBeenGenerated(t.destDepth, t.destBranch)){
+			GLog.w(Messages.get(Rush.class, "no_way_up"));
+			return true;
+		}
 		if (!(Dungeon.level instanceof RushLevel) || t.type != LevelTransition.Type.REGULAR_EXIT) return false;
 		if (((RushLevel) Dungeon.level).started() && !bossesLeft()) return false;
 		GLog.w(Messages.get(Rush.class, "shut"));

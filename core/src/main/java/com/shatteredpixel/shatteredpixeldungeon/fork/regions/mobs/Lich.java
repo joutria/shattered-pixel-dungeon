@@ -36,15 +36,15 @@ public class Lich extends RegionBoss {
 
 	//places the jar far from the stairs down, when the floor is made
 	public static void placeJar( com.shatteredpixel.shatteredpixeldungeon.levels.Level level ){
+		JarOfSouls jar = new JarOfSouls();
 		int best = -1;
 		for (int tries = 0; tries < 60; tries++){
-			int c = level.randomRespawnCell(null);
+			int c = level.randomRespawnCell(jar);
 			if (c < 0 || level.findMob(c) != null) continue;
 			if (!com.shatteredpixel.shatteredpixeldungeon.fork.quests.Placement.good(level, c)) continue;
 			if (best == -1 || level.distance(c, level.exit()) > level.distance(best, level.exit())) best = c;
 		}
 		if (best < 0) return;
-		JarOfSouls jar = new JarOfSouls();
 		jar.pos = best;
 		level.mobs.add(jar);
 	}
@@ -83,7 +83,7 @@ public class Lich extends RegionBoss {
 			yell(Messages.get(this, "undying"));
 			if (Dungeon.level.heroFOV[pos]) CellEmitter.get(pos).burst(ShadowParticle.UP, 14);
 			//it reforms somewhere else on the floor
-			int c = hiddenCell(Dungeon.level);
+			int c = hiddenCell(Dungeon.level, this);
 			if (c >= 0 && Actor.findChar(c) == null){
 				move(c, false);
 				if (sprite != null) sprite.place(c);

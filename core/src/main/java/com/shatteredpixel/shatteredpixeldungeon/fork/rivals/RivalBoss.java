@@ -39,6 +39,7 @@ import com.shatteredpixel.shatteredpixeldungeon.fork.quests.QuestNPC;
 import com.shatteredpixel.shatteredpixeldungeon.fork.quests.RewardParcel;
 import com.shatteredpixel.shatteredpixeldungeon.fork.regions.mobs.RegionBoss;
 import com.shatteredpixel.shatteredpixeldungeon.fork.regions.mobs.RegionMob;
+import com.shatteredpixel.shatteredpixeldungeon.fork.rush.RushLevel;
 import com.shatteredpixel.shatteredpixeldungeon.fork.temple.TempleLevel;
 import com.shatteredpixel.shatteredpixeldungeon.fork.temple.TempleTreasure;
 import com.shatteredpixel.shatteredpixeldungeon.fork.zones.ForkPortal;
@@ -159,6 +160,7 @@ public abstract class RivalBoss extends RegionBoss {
 	//a free cell for something the rival puts on the floor, away from the hero if there is room
 	protected static int spot( int minFromHero ){
 		int hero = Dungeon.hero == null ? -1 : Dungeon.hero.pos;
+		if (Dungeon.level instanceof RushLevel) return ((RushLevel) Dungeon.level).arenaCell(hero, minFromHero);
 		return QuestNPC.freeCell(Dungeon.level, hero, minFromHero);
 	}
 

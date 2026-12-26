@@ -30,6 +30,8 @@ that ignored them would pass while the game breaks (`Headless.reported` holds th
 - **ItemsTest** (artifact levels, bag sizes, the hollow rose), **ItemLinksTest** (items that join), **SkillsTest** and
   **TrinketSkillsTest** (what becomes an ability, also in older saves), **BossStrengthTest** (bosses that grow with
   their region) and **ExpeditionTest** (the surveyor's log) check one system each.
+- **RushTest** checks that what the boss rush's bosses put on the floor (banner, crystals, portal, jar) is in the arena
+  and not in the camp, also in fights already saved, and that a run lost to that bug goes back to its fight.
 - **TextsTest** reads the compiled game for the text keys the code asks for, asks every item, creature, trap,
   plant and visible buff for its name and description, and compares `custom.properties` with
   `custom_es.properties` (same keys, same `%s` and `%d`). Keys built while playing can only be seen if they
