@@ -34,6 +34,9 @@ import com.watabou.utils.GameMath;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
+import java.util.ArrayList;
+import java.util.Collections;
+
 public class GnollSapper extends Mob {
 
 	{
@@ -133,7 +136,7 @@ public class GnollSapper extends Mob {
 			boolean attacked = Dungeon.level.map[throwingRockFromPos] == Terrain.MINE_BOULDER;
 
 			if (attacked) {
-				GnollGeomancer.doRockThrowAttack(this, throwingRockFromPos, throwingRockToPos);
+				GnollGeomancer.doRockThrowAttack(this, new ArrayList<>(Collections.singletonList(throwingRockFromPos)), throwingRockToPos);
 			}
 
 			throwingRockFromPos = -1;
