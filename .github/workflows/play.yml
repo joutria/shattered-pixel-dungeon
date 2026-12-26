@@ -29,7 +29,7 @@ jobs:
           - name: play-es-135x240-all
             args: mode=play lang=es w=675 h=1200 scale=5 minutes=10 features=all
           - name: mine-es-144x256
-            args: mode=play scenario=mine lang=es w=720 h=1280 scale=5 minutes=8 features=default
+            args: mode=play scenario=mine varied=1 lang=es w=720 h=1280 scale=5 minutes=8 features=default
           - name: freeze-endless-en
             args: mode=play scenario=freeze-endless lang=en w=720 h=1280 scale=5 minutes=2 features=default
           - name: freeze-turn-es

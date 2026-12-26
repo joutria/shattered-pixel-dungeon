@@ -33,7 +33,7 @@ p delete_gate '{"gates/g3":null}' 401
 p wipe '{"runs":null}' 401
 p elsewhere '{"x":1}' 401
 # error reports (ErrorReports.java): their own node and gates, r0 to r4
-rep(){ echo "\"reports/$1\":{\"log\":\"${3:-CPD-ERR 1 | v2.7.8 (950) | OVERFLOW\\njava.lang.StackOverflowError}\",\"at\":${4:-$T},\"gate\":\"$2\"}"; }
+rep(){ echo "\"reports/$1\":{\"log\":\"${3:-CPD-ERR 1 | v2.7.13 (950) | OVERFLOW\\njava.lang.StackOverflowError}\",\"at\":${4:-$T},\"gate\":\"$2\"}"; }
 rgate(){ echo "\"rgates/$1\":{\"run\":\"$2\",\"at\":${3:-$T}}"; }
 M=$(head -c 7975 /dev/zero | tr '\0' x)
 p report "{$(rep ${K}5 r1),$(rgate r1 ${K}5)}" 200

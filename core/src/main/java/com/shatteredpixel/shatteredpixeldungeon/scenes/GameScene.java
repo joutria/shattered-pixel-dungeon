@@ -802,7 +802,7 @@ public class GameScene extends PixelScene {
 	public void destroy() {
 		
 		//tell the actor thread to finish, then wait for it to complete any actions it may be doing.
-		if (!waitForActorThread( 4500, true ) && !ForkHooks.killswitchTripped()){ //fork: a stopped turn may never end
+		if (!waitForActorThread( 4500, true )){
 			Throwable t = new Throwable();
 			t.setStackTrace(actorThread.getStackTrace());
 			throw new RuntimeException("timeout waiting for actor thread! ", t);
@@ -896,17 +896,13 @@ public class GameScene extends PixelScene {
 			waterOfs = water.offsetY(); //re-assign to account for auto adjust
 		}
 
-		if (!Actor.processing() && Dungeon.hero.isAlive() && !ForkHooks.killswitchTripped()) { //fork: never again after a stop
+		if (!Actor.processing() && Dungeon.hero.isAlive()) {
 			if (actorThread == null || !actorThread.isAlive()) {
 				
 				actorThread = new Thread() {
 					@Override
 					public void run() {
-						try {
-							Actor.process();
-						} catch (Error e){ //fork: killswitch, endless turns and overflows keep the run and go back to the title
-							if (!ForkHooks.actorThreadStopped(e)) throw e;
-						}
+						Actor.process();
 					}
 				};
 
@@ -1257,15 +1253,23 @@ public class GameScene extends PixelScene {
 	}
 
 	public static TargetedCell targetedCell(int pos, float delay){
-		if (scene != null) {
+		GameScene current = scene;
+		if (current != null) {
 			TargetedCell cell;
-			synchronized (TargetedCell.cells) {
-				cell = TargetedCell.cells.get(pos);
+			//fork: the group first and the list of cells after, the same order in which the marks are drawn (Group.update,
+			//TargetedCell.update). SPD took them the other way round: an enemy marking cells just as an older mark
+			//faded left the enemies and the screen waiting for each other, and the game froze for good
+			synchronized (current.targetedCells) {
+				synchronized (TargetedCell.cells) {
+					if (TargetedCell.cells.containsKey(pos)) {
+						cell = TargetedCell.cells.get(pos);
+						cell.reset(pos, Actor.now()+delay);
+					} else {
+						cell = (TargetedCell) current.targetedCells.recycle(TargetedCell.class);
+						cell.reset(pos, Actor.now()+delay);
+					}
+				}
 			}
-			//fork: recycled outside the cells' lock. A frame takes the group's lock and then the cells' (TargetedCell.update),
-			//so taking them the other way round here froze the game for good (Yog's fists, gnoll sappers, DM-300)
-			if (cell == null) cell = (TargetedCell) scene.targetedCells.recycle(TargetedCell.class);
-			cell.reset(pos, Actor.now()+delay);
 			return cell;
 		} else {
 			return null;

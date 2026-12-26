@@ -358,36 +358,45 @@ public abstract class Actor implements Bundlable {
 		add( actor, now + Math.max(delay, 0) );
 	}
 	
-	private static synchronized void add( Actor actor, float time ) {
-		
-		if (all.contains( actor )) {
-			return;
+	//fork: onAdd and onRemove run without holding the lock on Actor. They need the lock of the character, and another
+	//thread may hold that one while it waits for this one (Char.add of a buff): both waited forever, a frozen game
+	private static void add( Actor actor, float time ) {
+
+		synchronized (Actor.class) {
+			if (all.contains( actor )) {
+				return;
+			}
+
+			ids.put( actor.id(), actor );
+
+			all.add( actor );
+			actor.time += time;
+			if (actor instanceof Char) chars.add( (Char)actor );
 		}
 
-		ids.put( actor.id(),  actor );
-
-		all.add( actor );
-		actor.time += time;
 		actor.onAdd();
-		
+
 		if (actor instanceof Char) {
-			Char ch = (Char)actor;
-			chars.add( ch );
-			for (Buff buff : ch.buffs()) {
+			for (Buff buff : ((Char)actor).buffs()) {
 				add(buff);
 			}
 		}
 	}
-	
-	public static synchronized void remove( Actor actor ) {
-		
+
+	public static void remove( Actor actor ) {
+
 		if (actor != null) {
-			all.remove( actor );
-			chars.remove( actor );
+			synchronized (Actor.class) {
+				all.remove( actor );
+				chars.remove( actor );
+			}
+
 			actor.onRemove();
 
-			if (actor.id > 0) {
-				ids.remove( actor.id );
+			synchronized (Actor.class) {
+				if (actor.id > 0) {
+					ids.remove( actor.id );
+				}
 			}
 		}
 	}
