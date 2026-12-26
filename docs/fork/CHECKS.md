@@ -25,6 +25,7 @@ that ignored them would pass while the game breaks (`Headless.reported` holds th
 - **SeasonsTest** checks the dates of the holidays of `fork/seasons`, and that each leaves its things on new floors, within reach.
 - **WorkshopTest** checks that every run of Santa's workshop has its six elves, Grumblers, letters, belts and upgrades within reach,
   and when each hero look opens.
+- **IceTest** checks that the hero can pick up an item on ice from anywhere around it, stops on items and stairs, and still slides otherwise.
 - **UndergroundTest** checks that the underground look never closes a way, and that its switch turns it off.
 - **TutorialTest** checks that no enemy of the tutorial is cunning or calls for help (and that one still does in a real run),
   and that the key's room marks where a search finds its hidden door. The statue's and key's rooms are played with real
