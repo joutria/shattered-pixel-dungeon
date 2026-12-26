@@ -4,6 +4,8 @@
 # ICON or ITEM name | título | texto | title | text      is one change
 
 = v2.7 | 2026-12-26 | Fiestas y el taller | Holidays and the workshop
+== v2.7.18
+ICON RANKINGS | Héroes sin píxeles estirados | En la pantalla de héroes, los diez héroes prestados y los aspectos de _elfo_ y _gruñón_ salían tan ampliados que se veían deformes. Ahora son _más pequeños_, se ve más del lugar donde están y todos los píxeles del dibujo miden lo mismo. | Heroes without stretched pixels | On the hero screen, the ten borrowed heroes and the _elf_ and _grumbler_ looks were blown up so much that they looked distorted. They are now _smaller_, more of the place around them shows, and every pixel of the drawing is the same size.
 == v2.7.17
 ICON WARNING | El juego sigue si un turno no acaba | Si un ataque o un hechizo se queda _a medias_ y nadie termina el turno, el juego ya no se queda parado: a los _15 segundos_ sigue solo. Si aceptas, envía un _informe_ de dónde ocurrió, para arreglar la causa. | The game goes on if a turn never ends | If an attack or a spell stops _halfway_ and nothing ends the turn, the game no longer stays stuck: after _15 seconds_ it goes on by itself. If you agree, it sends a _report_ of where it happened, so the cause can be fixed.
 == v2.7.16

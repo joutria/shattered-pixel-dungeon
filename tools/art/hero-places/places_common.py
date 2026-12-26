@@ -55,8 +55,8 @@ def gnoll_cave(out, hero='gnoll'):
     cv = Canvas()
     n1, n2 = noise(5, 9), noise(9, 3)
     rock = [hx('#140f0d'), hx('#1e1612'), hx('#2a1f18'), hx('#352819')]
-    for y in range(H):
-        for x in range(W):
+    for y in range(Y0, Y1):
+        for x in range(X0, X1):
             v = n1(x, y) * 0.7 + n2(x, y) * 0.3
             # a lighter, deeper chamber in the middle, darker walls at the sides
             depth = 1 - min(1, abs(x - 80) / 80) ** 1.6
@@ -73,20 +73,20 @@ def gnoll_cave(out, hero='gnoll'):
                 cv.set(x, y, cv.dither2(x, y, hx('#0b0d14'), hx('#121624'), (58 - y) / 40))
     # stalactites
     rnd = random.Random(3)
-    for sx in list(range(4, W, 11)):
+    for sx in list(range(X0 + 4, X1, 11)):
         sx += rnd.randrange(-3, 4)
-        ln = rnd.randrange(5, 15)
+        ln = rnd.randrange(8, 24)
         for j in range(ln):
             w = max(0, int((1 - j / ln) * 2.5))
             for dx in range(-w, w + 1):
-                cv.set(sx + dx, j, '#2a1f18' if dx < 0 else '#1e1612')
-            cv.set(sx - w, j, '#3d2e20')
+                cv.set(sx + dx, Y0 + j, '#2a1f18' if dx < 0 else '#1e1612')
+            cv.set(sx - w, Y0 + j, '#3d2e20')
     # floor
-    for y in range(60, H):
-        for x in range(W):
+    for y in range(60, Y1):
+        for x in range(X0, X1):
             cv.set(x, y, cv.dither2(x, y, hx('#22190f'), hx('#1a130d'), (y - 60) / 30))
-    for _ in range(60):
-        x, y = rnd.randrange(W), rnd.randrange(61, H)
+    for _ in range(110):
+        x, y = rnd.randrange(X0, X1), rnd.randrange(61, Y1)
         cv.set(x, y, '#2e2316')
     # hide tent on the right
     cv.poly([(96, 59), (118, 26), (140, 59)], '#6b4a2c')
@@ -124,9 +124,9 @@ def sorceress_tower(out, hero='sorceress'):
     MOON = '#9fb2ff'
     # stone wall of the tower room, cool and dark
     rnd = random.Random(8)
-    for by in range(0, 62, 5):
+    for by in range(Y0, 62, 5):
         off = (by // 5 % 2) * 6
-        for bx in range(-12, W, 12):
+        for bx in range(X0 - 12, X1, 12):
             c = rnd.choice(['#1d1b2b', '#211f31', '#25223a', '#1b1a28'])
             cv.rect(bx + off + 1, by + 1, bx + off + 11, by + 4, c)
             cv.rect(bx + off + 1, by + 1, bx + off + 10, by + 1, mix(hx(c), (255, 255, 255), 0.05))
@@ -161,12 +161,12 @@ def sorceress_tower(out, hero='sorceress'):
     cv.rect(wx - wr, wy - 1, wx + wr, wy - 1, '#3f3a52'); cv.rect(wx - 1, wy - wr, wx - 1, wy + wr, '#3f3a52')
     # moonlight falls through onto the floor
     # floor: dark planks
-    for y in range(60, H):
-        for x in range(W):
+    for y in range(60, Y1):
+        for x in range(X0, X1):
             c = '#2b2030' if (x + (y // 6) * 7) % 22 else '#1d1522'
             cv.set(x, y, c)
-    for y in range(60, H, 6):
-        cv.rect(0, y, W - 1, y, '#1d1522')
+    for y in range(60, Y1, 6):
+        cv.rect(X0, y, X1 - 1, y, '#1d1522')
     cv.light(80, 62, 18, MOON, strength=0.3, squash=0.3, steps=2, mask=lambda x, y: y >= 60)
     # bookshelf on the left
     cv.rect(22, 12, 48, 59, '#3b2a24'); cv.rect(24, 14, 46, 57, '#1a1218')

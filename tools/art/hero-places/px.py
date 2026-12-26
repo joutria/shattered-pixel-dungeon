@@ -1,8 +1,13 @@
-"""Tiny pixel-art toolkit: a 160x90 canvas that is saved at 5x (800x450, the splash size)."""
+"""Tiny pixel-art toolkit: a 240x135 canvas that is saved at 4x (960x540).
+
+The scenes are written in the coordinates of a 160x90 stage in the middle of it, so x goes from X0 to X1 - 1 and
+y from Y0 to Y1 - 1, and both start below zero."""
 import math, os, random
 from PIL import Image
 
-W, H = 160, 90
+X0, X1 = -40, 200
+Y0, Y1 = -30, 105
+W, H = X1 - X0, Y1 - Y0
 AV = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'core', 'src', 'main', 'assets', '')
 BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 
@@ -22,18 +27,18 @@ class Canvas:
         self.p = self.im.load()
 
     def get(self, x, y):
-        return self.p[x, y]
+        return self.p[x - X0, y - Y0]
 
     def set(self, x, y, c):
-        if 0 <= x < W and 0 <= y < H:
-            self.p[x, y] = hx(c) if isinstance(c, str) else c
+        if X0 <= x < X1 and Y0 <= y < Y1:
+            self.p[x - X0, y - Y0] = hx(c) if isinstance(c, str) else c
 
     def rect(self, x0, y0, x1, y1, c):
-        for y in range(max(0, y0), min(H, y1 + 1)):
-            for x in range(max(0, x0), min(W, x1 + 1)):
+        for y in range(max(Y0, y0), min(Y1, y1 + 1)):
+            for x in range(max(X0, x0), min(X1, x1 + 1)):
                 self.set(x, y, c)
 
-    def vgrad(self, y0, y1, cols, x0=0, x1=W - 1):
+    def vgrad(self, y0, y1, cols, x0=X0, x1=X1 - 1):
         """Vertical gradient through a list of palette colours, ordered-dithered between neighbours."""
         cols = [hx(c) for c in cols]
         n = len(cols) - 1
@@ -51,8 +56,8 @@ class Canvas:
     def light(self, cx, cy, r, col, strength=0.55, squash=1.0, steps=3, mask=None):
         """Warm (or coloured) pool of light: quantised rings, dithered edges, like hand-placed light."""
         col = hx(col)
-        for y in range(max(0, int(cy - r)), min(H, int(cy + r) + 1)):
-            for x in range(max(0, int(cx - r)), min(W, int(cx + r) + 1)):
+        for y in range(max(Y0, int(cy - r)), min(Y1, int(cy + r) + 1)):
+            for x in range(max(X0, int(cx - r)), min(X1, int(cx + r) + 1)):
                 if mask and not mask(x, y):
                     continue
                 d = math.hypot(x - cx, (y - cy) / squash) / r
@@ -66,14 +71,14 @@ class Canvas:
                 if lvl <= 0:
                     continue
                 t = strength * lvl / steps
-                base = self.p[x, y]
+                base = self.get(x, y)
                 # light multiplies toward the light colour and lifts a little
                 lit = tuple(min(255, int(base[i] * (1 - t) + (base[i] * 0.4 + col[i] * 0.75) * t)) for i in range(3))
-                self.p[x, y] = lit
+                self.set(x, y, lit)
 
     def poly(self, pts, c):
         ys = [p[1] for p in pts]
-        for y in range(max(0, int(min(ys))), min(H, int(max(ys)) + 1)):
+        for y in range(max(Y0, int(min(ys))), min(Y1, int(max(ys)) + 1)):
             xs = []
             for i in range(len(pts)):
                 (x0, y0), (x1, y1) = pts[i], pts[(i + 1) % len(pts)]
@@ -107,7 +112,7 @@ class Canvas:
                 if a == 0:
                     continue
                 if a < 128:  # baked shadow pixel
-                    base = self.get(x0 + x, y0 + y) if 0 <= x0 + x < W and 0 <= y0 + y < H else (0, 0, 0)
+                    base = self.get(x0 + x, y0 + y) if X0 <= x0 + x < X1 and Y0 <= y0 + y < Y1 else (0, 0, 0)
                     self.set(x0 + x, y0 + y, mix(base, (0, 0, 0), 0.45))
                     continue
                 c = (r, g, b)
@@ -124,7 +129,7 @@ class Canvas:
                         c = mix(c, hx(rim), rim_t * 0.4)
                 self.set(x0 + x, y0 + y, c)
 
-    def save(self, path, scale=5):
+    def save(self, path, scale=4):
         self.im.resize((W * scale, H * scale), Image.NEAREST).save(path, quality=95) if path.endswith('.jpg') \
             else self.im.resize((W * scale, H * scale), Image.NEAREST).save(path)
 
@@ -141,10 +146,10 @@ def avatar(name):
 def stars(cv, y1, seed, n=46, cols=('#cfd6ff', '#8f98c9', '#ffffff')):
     rnd = random.Random(seed)
     for _ in range(n):
-        x, y = rnd.randrange(W), rnd.randrange(0, y1)
+        x, y = rnd.randrange(X0, X1), rnd.randrange(Y0, y1)
         cv.set(x, y, rnd.choice(cols[:2]))
     for _ in range(4):  # a few bright crosses
-        x, y = rnd.randrange(6, W - 6), rnd.randrange(3, max(4, y1 - 12))
+        x, y = rnd.randrange(X0 + 6, X1 - 6), rnd.randrange(Y0 + 3, max(Y0 + 4, y1 - 12))
         cv.set(x, y, cols[2])
         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             cv.set(x + dx, y + dy, cols[1])
@@ -153,17 +158,16 @@ def stars(cv, y1, seed, n=46, cols=('#cfd6ff', '#8f98c9', '#ffffff')):
 def ridge(cv, y_base, amp, col, seed, rough=0.35):
     """Silhouette band: midpoint-ish noise from a seed, filled down to the bottom."""
     rnd = random.Random(seed)
-    pts = [0.0] * (W + 1)
+    n = 256  # a power of two wider than the canvas
+    pts = [0.0] * (n + 1)
     step = 32
-    for x in range(0, W + 1, step):
+    for x in range(0, n + 1, step):
         pts[x] = rnd.uniform(-amp, amp)
     while step > 1:
         h = step // 2
-        for x in range(h, W + 1, step):
-            pts[x] = (pts[x - h] + pts[min(W, x + h)]) / 2 + rnd.uniform(-amp, amp) * rough * step / 32
+        for x in range(h, n + 1, step):
+            pts[x] = (pts[x - h] + pts[min(n, x + h)]) / 2 + rnd.uniform(-amp, amp) * rough * step / 32
         step = h
-    for x in range(W):
-        top = int(round(y_base + pts[x]))
-        for y in range(max(0, top), H):
+    for x in range(X0, X1):
+        for y in range(max(Y0, int(round(y_base + pts[x - X0]))), Y1):
             cv.set(x, y, col)
-    return [int(round(y_base + pts[x])) for x in range(W)]
