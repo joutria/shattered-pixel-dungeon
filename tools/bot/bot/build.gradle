@@ -9,6 +9,9 @@ application {
 	applicationDefaultJvmArgs = ['-Xmx2g']
 }
 
+//play.sh locks=1 needs its jar
+installDist.dependsOn ':locks:jar'
+
 dependencies {
 	implementation project(':core')
 	implementation project(':SPD-classes')

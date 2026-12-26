@@ -308,12 +308,12 @@ public class Bot extends ShatteredPixelDungeon {
 
 	void finish(String why){
 		done = true;
-		say("finish: " + why + "; floors " + floorsDone + ", hero actions " + heroActions + ", reloads " + reloads
+		say("finish: " + why + "; floors " + floorsDone + ", frames " + frame + ", hero actions " + heroActions + ", reloads " + reloads
 				+ ", windows " + windowCount);
 		writeErrors();
 		try (PrintWriter p = new PrintWriter(new FileWriter(new File(out, "summary.txt")))){
 			p.println("why: " + why);
-			p.println("games " + games + ", floors " + floorsDone + ", hero actions " + heroActions + ", reloads " + reloads);
+			p.println("games " + games + ", floors " + floorsDone + ", frames " + frame + ", hero actions " + heroActions + ", reloads " + reloads);
 			p.println("distinct errors " + errors.size());
 			List<String> ws = new ArrayList<>(windowCount.keySet()); Collections.sort(ws);
 			for (String w : ws) p.println("window " + w + " x" + windowCount.get(w));
@@ -724,6 +724,8 @@ public class Bot extends ShatteredPixelDungeon {
 
 	//scenario=mine: the blacksmith's gnoll quest, straight to the mine, and the geomancer killed by the hero
 	boolean scenario(Hero hero) throws Exception {
+		if ("bosses".equals(arg.get("scenario"))) return bosses(hero);
+		if ("abilities".equals(arg.get("scenario"))) return abilities(hero);
 		if (!"mine".equals(arg.get("scenario"))) return false;
 		Class<?> q = Class.forName("com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Blacksmith$Quest");
 		if (phase == 0){
@@ -784,6 +786,198 @@ public class Bot extends ShatteredPixelDungeon {
 			return true;
 		}
 		return false;
+	}
+
+	//scenario=bosses: every boss of the way down, one after another. A fight must end, and what it leaves must be in reach
+	static final int[][] BOSS_FLOORS = { {5, 0}, {10, 11}, {10, 0}, {15, 12}, {15, 0}, {20, 13}, {20, 0}, {25, 14}, {25, 0}, {30, 15} };
+	int bossAt = -2, bossTaps = 0, bossFar = 0, bossWaits = 0, bossesSeen = 0;
+	long bossSince;
+	boolean bossTravel = false;
+	Set<Integer> thingsBefore = new HashSet<>();
+
+	boolean bosses(Hero hero) throws Exception {
+		boolean started = bossAt > -2;
+		if (!started) bossAt = Integer.parseInt(arg.getOrDefault("first", "0")) - 1;
+		else if (bossTravel){
+			if (Dungeon.depth != BOSS_FLOORS[bossAt][0] || Dungeon.branch != BOSS_FLOORS[bossAt][1]) return true;
+			bossTravel = false;
+			bossTaps = bossFar = bossWaits = bossesSeen = 0;
+			bossSince = System.currentTimeMillis();
+			thingsBefore.clear();
+			for (Heap h : Dungeon.level.heaps.valueList()) thingsBefore.add(h.pos);
+			hero.STR = 30;
+			hero.lvl = 30;
+			com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Greatsword w = new com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Greatsword();
+			w.level(15); w.identify();
+			hero.belongings.weapon = w;
+		}
+		//it left by some stairs, or fell: back to the fight
+		if (started && bossAt >= 0 && (Dungeon.depth != BOSS_FLOORS[bossAt][0] || Dungeon.branch != BOSS_FLOORS[bossAt][1])){
+			say("left the boss floor after " + lastAction);
+			bossAt--;
+		} else if (started){
+			Level l = Dungeon.level;
+			Mob boss = null;
+			for (Mob m : l.mobs) if (m.isAlive() && m.alignment == Char.Alignment.ENEMY && Char.hasProp(m, Char.Property.BOSS)
+					&& (boss == null || l.distance(hero.pos, m.pos) < l.distance(hero.pos, boss.pos))) boss = m;
+			if (boss != null) bossesSeen++;
+			boolean over = boss == null && !l.locked && bossesSeen > 0;
+			bossTaps++;
+			if (!over){
+				if (System.currentTimeMillis() - bossSince > 1000L * Integer.parseInt(arg.getOrDefault("fight", "240"))){
+					shot("fight-not-over-" + Dungeon.depth + "-" + Dungeon.branch);
+					StringBuilder who = new StringBuilder();
+					for (Mob m : l.mobs) who.append(' ').append(m.getClass().getSimpleName()).append('@').append(m.pos).append(' ').append(m.HP).append('/').append(m.HT).append(' ').append(m.state == null ? "" : m.state.getClass().getSimpleName()).append(m.isInvulnerable(hero.getClass()) ? " invulnerable" : "");
+					error("scenario", new IllegalStateException("the boss fight of " + Dungeon.depth + "/" + Dungeon.branch + " is not over after " + bossTaps + " actions, locked " + l.locked + ", hero at " + hero.pos + "," + who));
+				} else {
+					int r = rnd.nextInt(100);
+					if (r < 6) useItem(hero);
+					else if (r < 12) useSkill(hero);
+					else if (r < 16){ lastAction = "walk in the arena"; GameScene.handleCell(randomPassable(hero)); }
+					else if (boss != null){
+						//what protects a boss goes first: pylons, fists, minions
+						if (boss.isInvulnerable(hero.getClass()) || rnd.nextInt(4) == 0){
+							Mob best = null;
+							for (Mob m : l.mobs) if (m != boss && m.isAlive() && m.alignment != Char.Alignment.ALLY && !(m instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.NPC)
+									&& !m.isInvulnerable(hero.getClass()) && (best == null || l.distance(hero.pos, m.pos) < l.distance(hero.pos, best.pos))) best = m;
+							if (best != null) boss = best;
+						}
+						//the Lich comes back at full strength while its jar stands
+						for (Mob m : l.mobs) if (m.isAlive() && m instanceof com.shatteredpixel.shatteredpixeldungeon.fork.regions.mobs.JarOfSouls) boss = m;
+						//a fist beside Yog can't be hurt, and shoots from there while it sees the hero: out of its sight, it comes
+						if (bossWaits > 0){
+							bossWaits--;
+							lastAction = "wait for the boss to come";
+							hero.rest(false);
+							return true;
+						}
+						if (boss.isInvulnerable(hero.getClass()) && bossTaps % 5 == 0){
+							int away = randomPassable(hero);
+							for (int i = 0; i < 40 && (l.distance(away, boss.pos) < 7
+									|| new com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica(boss.pos, away, com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica.PROJECTILE).collisionPos == away); i++) away = randomPassable(hero);
+							com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation.appear(hero, away);
+							l.occupyCell(hero);
+							bossWaits = 6;
+							return true;
+						}
+						//the bot fights badly: some help, so that every part of the fight is seen in time
+						if (bossTaps % 6 == 0 && !boss.isInvulnerable(hero.getClass()) && l.distance(hero.pos, boss.pos) <= 2) boss.damage(Math.max(5, boss.HT / (Char.hasProp(boss, Char.Property.BOSS) ? 10 : 2)), hero);
+						if (!boss.isAlive()) return true;
+						if (l.distance(hero.pos, boss.pos) > 1 && ++bossFar > 12){ bossFar = 0; near(hero, boss.pos); }
+						lastAction = "attack " + boss.getClass().getSimpleName();
+						GameScene.handleCell(boss.pos);
+					} else {
+						lastAction = "look for the boss";
+						if (bossTaps % 30 == 0){
+							com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation.appear(hero, randomPassable(hero));
+							l.occupyCell(hero);
+							return true;
+						}
+						GameScene.handleCell(randomPassable(hero));
+					}
+					return true;
+				}
+			} else {
+				say("scenario bosses: " + Dungeon.depth + "/" + Dungeon.branch + " beaten after " + bossTaps + " actions");
+				shot("boss-beaten-" + Dungeon.depth + "-" + Dungeon.branch);
+				inReach(hero);
+			}
+		}
+		bossAt++;
+		if (bossAt >= BOSS_FLOORS.length){ finish("every boss was fought"); return true; }
+		bossTravel = true;
+		lastAction = "go to the boss of " + BOSS_FLOORS[bossAt][0] + "/" + BOSS_FLOORS[bossAt][1];
+		Class.forName("com.shatteredpixel.shatteredpixeldungeon.fork.dev.DevMenu").getMethod("goToDepth", int.class, int.class)
+				.invoke(null, BOSS_FLOORS[bossAt][0], BOSS_FLOORS[bossAt][1]);
+		return true;
+	}
+
+	//after a fight: what it left on the floor and the way down can be walked to
+	void inReach(Hero hero){
+		Level l = Dungeon.level;
+		boolean[] reach = new boolean[l.length()];
+		java.util.ArrayDeque<Integer> queue = new java.util.ArrayDeque<>();
+		reach[hero.pos] = true; queue.add(hero.pos);
+		while (!queue.isEmpty()){
+			int c = queue.poll();
+			for (int n : com.watabou.utils.PathFinder.NEIGHBOURS8){
+				int d = c + n;
+				if (d < 0 || d >= l.length() || reach[d]) continue;
+				int t = l.map[d];
+				boolean exit = t == com.shatteredpixel.shatteredpixeldungeon.levels.Terrain.LOCKED_EXIT || t == com.shatteredpixel.shatteredpixeldungeon.levels.Terrain.UNLOCKED_EXIT;
+				if (!exit && !l.passable[d] && !l.avoid[d] && !l.secret[d] || l.pit[d]) continue;
+				reach[d] = true;
+				if (!exit) queue.add(d);
+			}
+		}
+		for (Heap h : l.heaps.valueList()) if (!reach[h.pos] && h.type == Heap.Type.HEAP && !thingsBefore.contains(h.pos))
+			error("scenario", new IllegalStateException("out of reach after the fight of " + Dungeon.depth + "/" + Dungeon.branch + ": " + h.peek().getClass().getSimpleName() + " at " + h.pos + ", hero at " + hero.pos));
+		for (LevelTransition t : l.transitions) if (t.type == LevelTransition.Type.REGULAR_EXIT && !reach[t.cell()])
+			error("scenario", new IllegalStateException("the way down is out of reach after the fight of " + Dungeon.depth + "/" + Dungeon.branch));
+	}
+
+	//scenario=abilities: each armor ability of each hero, with a subclass and every talent, used again and again in fights.
+	//Goes from hero=N up to and including to=M
+	int abilityAt = -1, abilityTaps = 0, abilityHero = -1;
+	static final int[] ABILITY_DEPTHS = { 3, 8, 13, 18, 23 };
+
+	boolean abilities(Hero hero) throws Exception {
+		if (abilityHero < 0) abilityHero = Integer.parseInt(arg.getOrDefault("hero", "0"));
+		com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.ArmorAbility[] list = hero.heroClass.armorAbilities();
+		if (abilityAt < 0 || abilityTaps > Integer.parseInt(arg.getOrDefault("taps", "60"))){
+			abilityTaps = 0;
+			if (++abilityAt >= list.length){
+				abilityAt = -1;
+				if (++abilityHero > Integer.parseInt(arg.getOrDefault("to", "" + (HeroClass.values().length - 1)))){ finish("every ability was used"); return true; }
+				arg.put("hero", "" + abilityHero);
+				newGame();
+				return true;
+			}
+			com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass[] subs = hero.heroClass.subClasses();
+			hero.lvl = 30; hero.STR = 20;
+			hero.subClass = subs[abilityAt % subs.length];
+			hero.armorAbility = list[abilityAt];
+			hero.talents.clear();
+			com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent.initClassTalents(hero);
+			com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent.initSubclassTalents(hero);
+			com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent.initArmorTalents(hero);
+			for (LinkedHashMap<com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent, Integer> tier : hero.talents)
+				for (com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent t : new ArrayList<>(tier.keySet())) tier.put(t, t.maxPoints());
+			if (!(hero.belongings.armor instanceof com.shatteredpixel.shatteredpixeldungeon.items.armor.ClassArmor)){
+				com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor worn = hero.belongings.armor;
+				if (worn == null) worn = new com.shatteredpixel.shatteredpixeldungeon.items.armor.LeatherArmor();
+				worn.identify();
+				hero.belongings.armor = com.shatteredpixel.shatteredpixeldungeon.items.armor.ClassArmor.upgrade(hero, worn);
+				hero.belongings.armor.activate(hero);
+			}
+			hero.updateHT(true);
+			say("scenario abilities: " + hero.heroClass + " " + hero.subClass + " " + list[abilityAt].getClass().getSimpleName());
+			lastAction = "go down for the next ability";
+			Class.forName("com.shatteredpixel.shatteredpixeldungeon.fork.dev.DevMenu").getMethod("goToDepth", int.class, int.class)
+					.invoke(null, ABILITY_DEPTHS[rnd.nextInt(ABILITY_DEPTHS.length)], 0);
+			return true;
+		}
+		abilityTaps++;
+		if (!(hero.belongings.armor instanceof com.shatteredpixel.shatteredpixeldungeon.items.armor.ClassArmor)) return false;
+		Mob foe = null;
+		for (Mob m : Dungeon.level.mobs) if (m.isAlive() && m.alignment == Char.Alignment.ENEMY && !Char.hasProp(m, Char.Property.IMMOVABLE)
+				&& (foe == null || Dungeon.level.distance(hero.pos, m.pos) < Dungeon.level.distance(hero.pos, foe.pos))) foe = m;
+		if (foe != null && Dungeon.level.distance(hero.pos, foe.pos) > 4){
+			near(hero, foe.pos);
+			return true;
+		}
+		int r = rnd.nextInt(10);
+		if (r < 4){
+			com.shatteredpixel.shatteredpixeldungeon.items.armor.ClassArmor a = (com.shatteredpixel.shatteredpixeldungeon.items.armor.ClassArmor) hero.belongings.armor;
+			a.charge = 100;
+			lastAction = "ability " + hero.armorAbility.getClass().getSimpleName() + " of " + hero.heroClass + " " + hero.subClass;
+			a.execute(hero, a.defaultAction());
+		} else if (r < 5) useSkill(hero);
+		else if (r < 6) useItem(hero);
+		else if (r < 7){ lastAction = "walk"; GameScene.handleCell(randomPassable(hero)); }
+		else if (foe != null){ lastAction = "attack " + foe.getClass().getSimpleName(); GameScene.handleCell(foe.pos); }
+		else { com.shatteredpixel.shatteredpixeldungeon.levels.Level l = Dungeon.level; l.spawnMob(4); }
+		return true;
 	}
 
 	// ---------------------------------------------------------------- items to try

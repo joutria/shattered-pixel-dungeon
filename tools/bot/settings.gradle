@@ -8,3 +8,6 @@ include ':SPD-classes', ':core', ':services', ':services:updates:debugUpdates', 
 	project(it).projectDir = file("../../${it.substring(1).replace(':', '/')}")
 }
 project(':bot').projectDir = file('bot')
+//watches the order in which the game's threads take locks (locks=1)
+include ':locks'
+project(':locks').projectDir = file('locks')

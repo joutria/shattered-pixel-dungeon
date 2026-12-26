@@ -2196,7 +2196,7 @@ public class Hero extends Char {
 	}
 	
 	@Override
-	protected synchronized void onRemove() {
+	protected void onRemove() {
 		//same as super, except we retain charger for rankings purposes
 		for (Buff buff : buffs()) {
 			if (buff instanceof MeleeWeapon.Charger){

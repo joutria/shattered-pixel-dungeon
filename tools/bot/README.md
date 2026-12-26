@@ -13,10 +13,17 @@ phone. The bot plays the real desktop game on a virtual phone screen, like a car
   geomancer, fights its sappers and kills it, then keeps playing. Added after a player's game froze there (v2.7, floor 22).
   With `varied=1` it also uses items and skills in that fight, and makes the screen again once with boulders in the
   air, which froze the mine for good up to v2.7.
+- **scenario=bosses** (with play): every boss on the way down and on the other paths, one after another (`first=N`
+  starts later, `fight=SECONDS` is the longest a fight may take). Each fight must end, and what it leaves and the
+  way down must be in reach. The bot hits hard: it checks that a fight can be finished, not how hard it is.
+- **scenario=abilities** (with play): every armor ability of the heroes from `hero=N` to `to=M`, with a subclass and all
+  talents, `taps=60` actions each. Random play hardly ever gets to them.
 - **tutorial**: the tutorial's first room with real taps, as a phone sends them: the magnifying glass and then the
   statue, then pressing and holding the statue. Each must open the plaque and count for the room. It also checks that
   no tutorial enemy is cunning (they could call for help). Added after a player couldn't get past that room on a phone.
-- **continue**: continues a run saved by an older version (`saveAt=FLOOR` saves one).
+- **continue**: continues a run saved by an older version (`saveAt=FLOOR` saves one). To make one: `git worktree add DIR COMMIT`,
+  copy this folder into its `tools/`, build and play there, then copy the `data` folder of its output into the output
+  folder of the new run. Tried with saves of v2.0, v2.5 and v2.7.
 
 It fails (`verdict.py`) on any error the game reports, a freeze (the hero waits more than 2000 frames, or the game
 draws no frame for 60 seconds), the bot stuck outside the game, and text or
@@ -34,6 +41,10 @@ tools/bot/play.sh /tmp/bot mode=play lang=es w=720 h=1280 scale=5 minutes=10 see
 `w`, `h` and `scale` set the screen: 720x1280 at scale 5 is 144x256 game pixels, a common 16:9 phone; 675x1200 at
 scale 5 is 135x240, a small one. `features=all|default|none` sets the switches, `hero=N` the class.
 The output folder has `errors.txt`, `layout.txt`, `summary.txt`, `log.txt` and pictures of each new window in `shots/`.
+
+`locks=1` also watches the order in which the game's threads take locks (`locks/`). The enemies and the screen run in two
+threads, and when each waits for what the other holds, the game freezes with no error. That needs bad luck, but the
+wrong order can be seen in any run: it is told as a `CYCLE` in `stdout.txt`, with both places, and the run fails.
 
 `.github/workflows/play.yml` runs it on every pull request that changes the game. Its output is kept as the
 `bot-*` artifacts of the run.

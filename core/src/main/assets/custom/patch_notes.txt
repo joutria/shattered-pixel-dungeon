@@ -4,6 +4,8 @@
 # ICON or ITEM name | título | texto | title | text      is one change
 
 = v2.7 | 2026-12-26 | Fiestas y el taller | Holidays and the workshop
+== v2.7.14
+ICON WARNING | Los enanos necrófagos ya no congelan el juego | Cuando un _enano necrófago_ caía y otro enlazado moría con él, también en el combate del _Rey de los Enanos_, el juego podía _congelarse para siempre_. | Ghouls no longer freeze the game | When a _dwarven ghoul_ fell and another ghoul linked to it died with it, also in the _Dwarf King's_ fight, the game could _freeze for good_.
 == v2.7.12
 ICON RANKINGS | Cada héroe en su lugar | En la pantalla de héroes, los diez héroes prestados ya no son un sprite ampliado sobre un fondo oscuro: cada uno aparece en un _lugar de su historia_, como la cueva del Gnoll, la torre de la Hechicera o el reloj del Cronomante. En el móvil en vertical el héroe queda _encima de los botones_. | Each hero in their place | On the hero screen, the ten borrowed heroes are no longer a blown-up sprite on a dark background: each one stands in _a place from their story_, like the Gnoll's cave, the Sorceress's tower or the Time Shifter's clock. On a phone held upright the hero now shows _above the buttons_.
 == v2.7.10
