@@ -2,6 +2,8 @@ package checks;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
+import com.shatteredpixel.shatteredpixeldungeon.Rankings;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.fork.ForkSettings;
@@ -11,12 +13,21 @@ import com.shatteredpixel.shatteredpixeldungeon.fork.regions.mobs.Lich;
 import com.shatteredpixel.shatteredpixeldungeon.fork.rivals.DiamondKnight;
 import com.shatteredpixel.shatteredpixeldungeon.fork.rivals.DwarfGeneral;
 import com.shatteredpixel.shatteredpixeldungeon.fork.rivals.RivalBoss;
+import com.shatteredpixel.shatteredpixeldungeon.fork.rush.Comeback;
 import com.shatteredpixel.shatteredpixeldungeon.fork.rush.Rush;
 import com.shatteredpixel.shatteredpixeldungeon.fork.rush.RushLevel;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.VelvetPouch;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHaste;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Greataxe;
+import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
+import com.watabou.utils.GameSettings;
 
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.Test;
+
+import java.lang.reflect.Field;
 
 /** The boss rush: what a boss puts on the floor, and has to be broken to win, must be in the arena with it. */
 public class RushTest extends Check {
@@ -121,5 +132,78 @@ public class RushTest extends Check {
 		Dungeon.level = Dungeon.loadLevel(GamesInProgress.curSlot);
 		Assert.assertEquals("banners", 1, inArena(DwarfGeneral.Banner.class));
 		for (Mob m : Dungeon.level.mobs) if (m instanceof RivalBoss.Thing) Assert.assertEquals("its health", 17, m.HP);
+	}
+
+	//a run lost to the old bug goes on from its entry in the rankings, once
+	@Test
+	public void aLostRunGoesBackToItsFight() throws Exception {
+		GameSettings.put("rush_comeback", false);
+		fight(DwarfGeneral.class, 3);
+		Hero lost = Dungeon.hero;
+		Rush.floorEntered(); //the level its fight asks for
+		lost.belongings.weapon = new Greataxe();
+		lost.belongings.weapon.level(9);
+		lost.belongings.weapon.identify();
+		PotionOfHaste quick = new PotionOfHaste();
+		quick.collect();
+		Dungeon.quickslot.setSlot(2, quick);
+		lost.STR = 17;
+		lost.HP = 0;
+		int depth = Dungeon.depth, level = lost.lvl;
+		Dungeon.fail(new DwarfGeneral.Soldier());
+
+		//another run in between, not of the rush
+		Dungeon.seed = 77;
+		Dungeon.hero = null;
+		Dungeon.init();
+
+		Comeback back = Comeback.find();
+		Assert.assertNotNull("the lost run was not found", back);
+		Rankings.INSTANCE.unload();
+		back = Comeback.find();
+		Assert.assertNotNull("the lost run was not found after closing the game", back);
+		call(back, "seed");
+		Field chosen = Comeback.class.getDeclaredField("chosen");
+		chosen.setAccessible(true);
+		chosen.set(null, back);
+		Rush.picked = true;
+		Dungeon.hero = null;
+		Dungeon.level = null;
+		Dungeon.init();
+		Assert.assertNull("still waiting for the next run", chosen.get(null));
+		Dungeon.switchLevel(Dungeon.newLevel(), -1);
+		Dungeon.saveAll();
+		Dungeon.loadGame(GamesInProgress.curSlot);
+		Dungeon.switchLevel(Dungeon.loadLevel(GamesInProgress.curSlot), Dungeon.hero.pos);
+
+		Hero hero = Dungeon.hero;
+		Assert.assertEquals(Rush.BRANCH, Dungeon.branch);
+		Assert.assertEquals("the fight", depth, Dungeon.depth);
+		Assert.assertEquals("the level", level, hero.lvl);
+		Assert.assertEquals("the strength", 17, hero.STR);
+		Assert.assertEquals("full health", hero.HT, hero.HP);
+		Assert.assertTrue("the weapon", hero.belongings.weapon instanceof Greataxe && hero.belongings.weapon.level() == 9);
+		Assert.assertTrue("the quickslot", Dungeon.quickslot.getItem(2) instanceof PotionOfHaste);
+		Assert.assertNotNull("a bag", hero.belongings.getItem(VelvetPouch.class));
+		Assert.assertNotNull("healing", hero.belongings.getItem(PotionOfHealing.class));
+		Assert.assertFalse("the camp has its loot", Dungeon.level.heaps.isEmpty());
+		Assert.assertTrue("the way up is closed", Rush.shut(Dungeon.level.getTransition(LevelTransition.Type.REGULAR_ENTRANCE)));
+		Assert.assertNull("only once", Comeback.find());
+
+		Dungeon.hero.pos = Dungeon.level.width()/2 + 22*Dungeon.level.width();
+		try {
+			Dungeon.level.occupyCell(Dungeon.hero);
+		} catch (NullPointerException noSprite){
+			//as in fight()
+		}
+		int generals = 0;
+		for (Mob m : Dungeon.level.mobs) if (m instanceof DwarfGeneral) generals++;
+		Assert.assertEquals("the boss of the lost fight", 1, generals);
+	}
+
+	private static void call( Object on, String method ) throws Exception {
+		java.lang.reflect.Method m = on.getClass().getDeclaredMethod(method);
+		m.setAccessible(true);
+		m.invoke(on);
 	}
 }
