@@ -155,7 +155,8 @@ public class WndLesson extends Window {
 		switch (key){
 			case "f1r0":
 				add(tile(Terrain.EMPTY), "tap_walk");
-				add(tile(Terrain.STATUE), "hold_read");
+				add(tool(192), "tap");
+				then(tile(Terrain.STATUE), "tap_read");
 				break;
 			case "f1r1":
 				add(item(new WornShortsword()), "pick_up");
