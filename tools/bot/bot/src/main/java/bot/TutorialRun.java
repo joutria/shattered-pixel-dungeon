@@ -28,6 +28,8 @@ import java.util.List;
  *     and the room must be done (its gate opens).
  *  2. The room again, by pressing and holding the statue: that must open the plaque and count as well.
  *  3. No enemy of either floor of the tutorial is cunning, so none can call for help.
+ *  4. The key's room: a search from the wrong place must say where to stand; walking onto the marked floor and
+ *     tapping the magnifying glass twice must find the hidden door; then the key and the locked gate, by taps.
  *
  * Each failure is reported as an error, so verdict.py fails the run.
  */
@@ -118,6 +120,7 @@ class TutorialRun {
 
 	static void tick(Bot bot, Scene s) throws Exception {
 		wait++;
+		if (pendingUp){ pendingUp = false; up(); return; }
 		if (step > 0 && step < 99 && wait > 3000){
 			fail("stuck on step " + step);
 			step = 99; wait = 0;
@@ -214,6 +217,116 @@ class TutorialRun {
 			case 11:
 				if (wait < 10) return;
 				cunning();
+				next();
+				return;
+
+			// ---- the key's room: searching the wall ----
+			case 12: { //into the room, as walking through its gate would
+				if (!idle(bot, s)) return;
+				Object level = level();
+				hint = false;
+				String closer = com.shatteredpixel.shatteredpixeldungeon.messages.Messages.get(Class.forName(T + "Tutorial"), "search_closer");
+				com.shatteredpixel.shatteredpixeldungeon.utils.GLog.update.add(text -> {
+					if (text.contains(closer)) hint = true;
+					return false;
+				});
+				//the rats of the fight room, beaten as a player would have before getting here
+				for (Mob m : new ArrayList<>(Dungeon.level.mobs)) if (m.alignment == com.shatteredpixel.shatteredpixeldungeon.actors.Char.Alignment.ENEMY) m.die(null);
+				com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation.appear(Dungeon.hero, (Integer) call(level, "start", SECRET));
+				Dungeon.level.occupyCell(Dungeon.hero);
+				Dungeon.observe();
+				GameScene.updateFog();
+				next();
+				return;
+			}
+			case 13: //its explanation read, a search from a wrong place: the right wall, far from the hidden door
+				if (!idle(bot, s) || wait < 30) return;
+				if (room(level()) != SECRET){ fail("not in the key's room"); step = 99; wait = 0; return; }
+				Bot.shot("tutorial-room-3");
+				target = hidden() + (Dungeon.level.width() - 2 - 3);
+				tap(onScreen(target));
+				next();
+				return;
+			case 14:
+			case 18:
+				tapUp();
+				next();
+				return;
+			case 15: //standing there: the magnifying glass twice
+			case 19:
+				if (!idle(bot, s) || wait < 5) return;
+				if (Dungeon.hero.pos != target){ walkOn(); if (wait > 900){ Bot.shot("tutorial-walk-" + target); fail("the hero didn't walk to " + target); step = 99; wait = 0; } return; }
+				tap(onScreen((Button) Bot.get(Bot.get(s, "toolbar"), "btnSearch")));
+				next();
+				return;
+			case 16:
+			case 20:
+				if (wait == 1){
+					if (step == 20) foundOnTheWay = Dungeon.level.map[hidden()] == Terrain.DOOR;
+					tapUp(); return;
+				}
+				if (wait == 12){ tap(onScreen((Button) Bot.get(Bot.get(s, "toolbar"), "btnSearch"))); return; }
+				if (wait == 13){ tapUp(); return; }
+				if (wait < 40 || !idle(bot, s)) return;
+				next();
+				return;
+			case 17:
+				if (Dungeon.level.map[hidden()] != Terrain.SECRET_DOOR){ fail("a search two rows away found the door"); step = 99; wait = 0; return; }
+				if (hint) ok("a search from the wrong place says where to stand");
+				else fail("a search from the wrong place finds nothing and says nothing");
+				//now the right place: the middle of the marked floor
+				target = hidden() + 1;
+				foundOnTheWay = false;
+				if (Dungeon.level.map[target] != Terrain.EMPTY_SP){ fail("the place to search from isn't marked"); step = 99; wait = 0; return; }
+				tap(onScreen(target));
+				next();
+				return;
+			case 21:
+				if (Dungeon.level.map[hidden()] == Terrain.DOOR) ok("on the marked floor, the hidden door is found" + (foundOnTheWay ? " (noticed while walking there)" : " by tapping the magnifying glass twice"));
+				else { fail("tapping the magnifying glass twice on the marked floor doesn't find the hidden door"); step = 99; wait = 0; return; }
+				Bot.shot("tutorial-door-found");
+				target = hidden();
+				tap(onScreen(target)); //into the doorway first: the closet behind it is dark until then
+				next();
+				return;
+			case 22:
+			case 25:
+				tapUp();
+				next();
+				return;
+			case 23:
+				if (!idle(bot, s) || wait < 5) return;
+				if (target == hidden()){
+					if (Dungeon.hero.pos != target){ walkOn(); return; }
+					target = hidden() - 2; //the key, now in sight
+					down(onScreen(target));
+					pendingUp = true;
+					return;
+				}
+				if (com.shatteredpixel.shatteredpixeldungeon.journal.Notes.keyCount(new com.shatteredpixel.shatteredpixeldungeon.items.keys.IronKey(1)) == 0){
+					walkOn();
+					if (wait > 900){ fail("tapping the key didn't pick it up"); step = 99; wait = 0; }
+					return;
+				}
+				ok("the key is picked up");
+				next();
+				return;
+			case 24: { //and the locked gate
+				if (!idle(bot, s)) return;
+				target = (Integer) call(level(), "gate", SECRET);
+				tap(onScreen(target));
+				next();
+				return;
+			}
+			case 26:
+				if (!idle(bot, s) || wait < 5) return;
+				if (Dungeon.level.map[target] == Terrain.LOCKED_DOOR){
+					walkOn();
+					if (wait > 900){ fail("the key didn't open the gate"); step = 99; wait = 0; }
+					return;
+				}
+				if (done(level())) ok("the gate opens and the room is done");
+				else fail("the gate opened but the room isn't done");
 				step = 99; wait = 0;
 				return;
 			default:
@@ -225,6 +338,36 @@ class TutorialRun {
 	}
 
 	static void next(){ step++; wait = 0; }
+
+	static final int SECRET = 3;
+	static boolean foundOnTheWay;
+
+	//a player taps again when the hero stops on the way (an enemy, something noticed)
+	static void walkOn(){
+		if (wait % 60 != 30 || !Dungeon.hero.ready || Dungeon.hero.pos == target) return;
+		down(onScreen(target));
+		pendingUp = true;
+	}
+	static boolean pendingUp;
+	static int target;
+	static volatile boolean hint;
+
+	//a quick tap: down now, up on the next step
+	static void tap(PointF at){ down(at); }
+	static void tapUp(){ up(); }
+
+	static Object call(Object o, String name, int arg) throws Exception {
+		Method m = o.getClass().getDeclaredMethod(name, int.class);
+		m.setAccessible(true);
+		return m.invoke(o, arg);
+	}
+
+	static int hidden() throws Exception {
+		Object level = level();
+		Method m = level.getClass().getDeclaredMethod("hidden");
+		m.setAccessible(true);
+		return (Integer) m.invoke(level);
+	}
 
 	static void set(Object o, String name, Object value) throws Exception {
 		Field f = o.getClass().getDeclaredField(name);

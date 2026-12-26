@@ -89,11 +89,11 @@ that finds its gates closed stays on the phone and is sent another time.
 - What is left: someone could fill the gates with made-up runs, which delays the real ones and dirties the data. Look for
   many runs at an even pace before trusting a set, and delete them in the console.
 - `GATES` and `MAX_LENGTH` in `RunLogSender` must match the rules.
-- Since v2.7.14 a run's log also says how it ended, after the first line: `ended:` the floor, mode, turns on that floor,
+- Since v2.7.15 a run's log also says how it ended, after the first line: `ended:` the floor, mode, turns on that floor,
   the bosses still standing with their health and the enemies the hero could not walk to; `errors:` how many errors the
   game caught during the run and the first kinds; `suspicious:` what looks like a bug (a boss never hurt after 100 turns
   on its floor, a boss or enemies out of reach, an error in the last 50 turns, an unknown killer); `last:` the last
-  messages of the game log. Every death and victory is sent, if the player agreed (asked again in v2.7.14 for that).
+  messages of the game log. Every death and victory is sent, if the player agreed (asked again in v2.7.15 for that).
 - **Error reports** (`ErrorReports`: every Killswitch stop, crash screen, error message (`WndError`) and error the game
   caught (one per kind and session), sent only if the player agrees) use the
   same database with their own node and gates: `reports/` with `r0` to `r4`, one report per gate per hour, up to 8000

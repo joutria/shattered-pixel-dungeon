@@ -8,7 +8,7 @@ phone. The bot plays the real desktop game on a virtual phone screen, like a car
 - **play**: random but plausible moves on every floor, every item handed out and used, every window's buttons
   pressed, saving and continuing now and then. 10 minutes reach about 20 floors.
 - **ui**: opens the screens and windows on its list in `Ui.java` (most of SPD's, 9 of the fork's 28 window files)
-  and every item's window, and checks their layout. Random play reaches some of the rest; of the tutorial, only `tutorial` mode's first room.
+  and every item's window, and checks their layout. Random play reaches some of the rest; of the tutorial, only `tutorial` mode's statue and key rooms.
 - **scenario=mine** (with play): goes straight to the blacksmith's mine with the gnoll quest, digs to the gnoll
   geomancer, fights its sappers and kills it, then keeps playing. Added after a player's game froze there (v2.7, floor 22).
   With `varied=1` it also uses items and skills in that fight, and makes the screen again once with boulders in the
@@ -16,9 +16,10 @@ phone. The bot plays the real desktop game on a virtual phone screen, like a car
 - **scenario=freeze-endless|overflow|turn|sprite** (with play): breaks the turns with the dev menu's Killswitch tests
   after 40 hero actions. The game must stop by itself, ask on the title which copy to continue from, and continue from the
   moment it stopped (for `turn` it closes, as for players, with its copy kept; for `sprite` the turns go on by themselves).
-- **tutorial**: the tutorial's first room with real taps, as a phone sends them: the magnifying glass and then the
-  statue, then pressing and holding the statue. Each must open the plaque and count for the room. It also checks that
-  no tutorial enemy is cunning (they could call for help). Added after a player couldn't get past that room on a phone.
+- **tutorial**: the tutorial's statue and key rooms with real taps, as a phone sends them: the magnifying glass and then
+  the statue, then pressing and holding the statue (each must open the plaque and count); in the key's room a search
+  from the wrong wall (it must say where to stand), the marked floor and the magnifying glass twice, the key and the
+  locked gate. It also checks that no tutorial enemy is cunning (they could call for help). Added after a player couldn't get past that room on a phone.
 - **continue**: continues a run saved by an older version (`saveAt=FLOOR` saves one).
 
 It fails (`verdict.py`) on any error the game reports, a freeze (the hero waits more than 2000 frames, or the game

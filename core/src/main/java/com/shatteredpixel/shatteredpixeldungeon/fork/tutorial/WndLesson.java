@@ -168,8 +168,8 @@ public class WndLesson extends Window {
 				add(Icons.get(Icons.SLEEP), "surprise");
 				break;
 			case "f1r3":
-				add(tool(192), "tap");
-				then(tool(192), "tap_again");
+				add(tile(Terrain.EMPTY_SP), "stand_here");
+				then(tool(192), "tap_twice");
 				then(item(new IronKey(1)), "pick_up");
 				break;
 			case "f1r4":

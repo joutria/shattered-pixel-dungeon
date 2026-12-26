@@ -1385,6 +1385,11 @@ public class ForkHooks {
 		return ForkTrinkets.findChance(chance, door);
 	}
 
+	//Hero.search: a search on purpose that found nothing
+	public static void searchedNothing(){
+		Tutorial.searchedNothing();
+	}
+
 	// *** Every character ***
 
 	//Char.interact and Mob.cellIsPathable: lava is safe if fire can't hurt you
