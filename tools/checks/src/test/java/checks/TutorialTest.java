@@ -15,6 +15,7 @@ import com.shatteredpixel.shatteredpixeldungeon.fork.dev.DevCunning;
 import com.shatteredpixel.shatteredpixeldungeon.fork.quests.ForkQuests;
 import com.shatteredpixel.shatteredpixeldungeon.fork.tutorial.Tutorial;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -27,8 +28,8 @@ import java.util.List;
 
 /**
  * The tutorial's enemies: none is cunning, so none dodges the fire it teaches or calls others in from the rooms
- * ahead (which once happened behind a shut gate). The statue's room, played with real taps, is the bot's
- * mode=tutorial (tools/bot).
+ * ahead (which once happened behind a shut gate), and the key's room marks where a search finds its hidden door.
+ * The statue's and the key's rooms, played with real taps, are the bot's mode=tutorial (tools/bot).
  */
 public class TutorialTest extends Check {
 
@@ -106,7 +107,24 @@ public class TutorialTest extends Check {
 		}
 	}
 
-	//so that the check above can fail: the same rat, badly hurt on floor 1 of a real run, does call
+	//the key's room: the floor where a search finds the hidden door is marked, and only there
+	@Test
+	public void theSearchSpotIsMarked() throws Exception {
+		run(800, 1);
+		Level level = floor(1);
+		int door = -1, marked = 0;
+		for (int c = 0; c < level.length(); c++) if (level.map[c] == Terrain.SECRET_DOOR) door = c;
+		Assert.assertTrue("the key's closet has no hidden door", door != -1);
+		for (int c = 0; c < level.length(); c++){
+			if (level.map[c] != Terrain.EMPTY_SP) continue;
+			marked++;
+			Assert.assertTrue("marked floor at " + c + " is out of a search's reach of the hidden door at " + door,
+					level.adjacent(c, door));
+		}
+		Assert.assertTrue("only " + marked + " tiles marked next to the hidden door", marked >= 3);
+	}
+
+	//so that nobodyCallsForHelp can fail: the same rat, badly hurt on floor 1 of a real run, does call
 	@Test
 	public void aRealRunStillHasThem() throws Exception {
 		run(700, 1);

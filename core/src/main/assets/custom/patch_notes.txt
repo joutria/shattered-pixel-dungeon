@@ -4,6 +4,8 @@
 # ICON or ITEM name | título | texto | title | text      is one change
 
 = v2.7 | 2026-12-26 | Fiestas y el taller | Holidays and the workshop
+== v2.7.11
+ICON MAGNIFY | Dónde buscar la llave del tutorial | En la sala de la llave, un _suelo de madera_ junto a la pared izquierda marca dónde ponerte, y la lección dice que toques la _lupa dos veces_. Si buscas en otro sitio, el juego te dice dónde. También en tutoriales empezados. | Where to search for the tutorial's key | In the key's room, a _wooden floor_ against the left wall marks where to stand, and the lesson says to tap the _magnifying glass twice_. If you search anywhere else, the game tells you where. Also in tutorials already in progress.
 == v2.7.7
 ICON MAGNIFY | La estatua del tutorial, con la lupa | La primera sala del tutorial enseña a mirar con la _lupa_: tócala y luego toca la estatua. Mantener pulsado sigue valiendo también. Y en el tutorial ningún enemigo es _astuto_, así que ninguno chilla llamando a los suyos. | The tutorial's statue, with the magnifying glass | The first room of the tutorial teaches looking with the _magnifying glass_: tap it, then tap the statue. Pressing and holding still works too. And no enemy in the tutorial is _cunning_, so none of them screeches for help.
 == v2.7.6
