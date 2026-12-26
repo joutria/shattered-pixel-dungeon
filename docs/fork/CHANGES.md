@@ -678,6 +678,9 @@ A melee class of our own, inspired by Wakfu's Xelor. Everything is in `fork/clas
   reaches the rankings, heirlooms or run log. It has no pressure, day and night or other trackers of a real run.
 - Offered by `WelcomeScene` on a new install and by `TutorialButton` on the hero screen; the second floor can be played alone.
 - The rats on the oil (`TutorialLevel.Sleeper`) only wake up when hurt, and `BeastCall` is off here: its helpers appeared behind the gate.
+  No enemy is cunning in the tutorial (`MobTraits.isCunning`), so none dodges fire or calls for help, whatever the switches.
+- The statue's room teaches the toolbar's magnifying glass (tap it, then the statue); pressing and holding counts too.
+  `tools/bot` `mode=tutorial` plays it with real taps and `TutorialTest` checks the enemies.
 - Press and hold on the map (`CellSelector.updateHold`, `GameScene.examineCell`) examines a tile in every run, not only here.
 - `RetryButton` puts the room back as it was: when the hero first can act in a room it copies the run's two save files
   (`retry-game1.dat`, `retry-level1.dat`, one pair per floor), and retrying copies them back and loads the run. `TutorialLevel.kept` is the room kept. A save whose room began without this button (`whole` is false) has no start to go back to, so `TutorialLevel.remake` makes the floor again up to that room.

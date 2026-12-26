@@ -26,6 +26,8 @@ that ignored them would pass while the game breaks (`Headless.reported` holds th
 - **WorkshopTest** checks that every run of Santa's workshop has its six elves, Grumblers, letters, belts and upgrades within reach,
   and when each hero look opens.
 - **UndergroundTest** checks that the underground look never closes a way, and that its switch turns it off.
+- **TutorialTest** checks that no enemy of the tutorial is cunning or calls for help, and that one still does in a real run.
+  The statue's room itself is played with real taps by the bot (`tools/bot`, `mode=tutorial`).
 - **TransmutationWellTest** checks what the well of transmutation gives back: gems, potions and scrolls better, never worse.
 - **ItemsTest** (artifact levels, bag sizes, the hollow rose), **ItemLinksTest** (items that join), **SkillsTest** and
   **TrinketSkillsTest** (what becomes an ability, also in older saves), **BossStrengthTest** (bosses that grow with

@@ -32,6 +32,8 @@ jobs:
             args: mode=play scenario=mine lang=es w=720 h=1280 scale=5 minutes=8 features=default
           - name: ui-es-135x240
             args: mode=ui lang=es w=675 h=1200 scale=5 minutes=15
+          - name: tutorial-es-135x240
+            args: mode=tutorial lang=es w=675 h=1200 scale=5 minutes=5
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6

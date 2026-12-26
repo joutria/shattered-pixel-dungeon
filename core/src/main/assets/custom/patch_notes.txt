@@ -4,6 +4,8 @@
 # ICON or ITEM name | título | texto | title | text      is one change
 
 = v2.7 | 2026-12-26 | Fiestas y el taller | Holidays and the workshop
+== v2.7.7
+ICON MAGNIFY | La estatua del tutorial, con la lupa | La primera sala del tutorial enseña a mirar con la _lupa_: tócala y luego toca la estatua. Mantener pulsado sigue valiendo también. Y en el tutorial ningún enemigo es _astuto_, así que ninguno chilla llamando a los suyos. | The tutorial's statue, with the magnifying glass | The first room of the tutorial teaches looking with the _magnifying glass_: tap it, then tap the statue. Pressing and holding still works too. And no enemy in the tutorial is _cunning_, so none of them screeches for help.
 == v2.7.4
 ICON REPEAT | Repetir la sala, también en tutoriales empezados | Si ya estabas en una sala del tutorial antes de que existiera el botón de _repetir_, te devolvía a la sala tal como la habías dejado. Ahora la prepara _de nuevo_: en la del aceite vuelven las ratas dormidas, la poción de fuego y el abismo. | Retry the room, in tutorials already in progress too | If you were already in a room of the tutorial before the _retry_ button existed, it took you back to the room just as you had left it. Now it sets it up _anew_: in the oil room, the sleeping rats, the fire potion and the chasm are back.
 == v2.7.3
