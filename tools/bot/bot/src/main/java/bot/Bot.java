@@ -824,7 +824,7 @@ public class Bot extends ShatteredPixelDungeon {
 			boolean over = boss == null && !l.locked && bossesSeen > 0;
 			bossTaps++;
 			if (!over){
-				if (System.currentTimeMillis() - bossSince > 1000L * Integer.parseInt(arg.getOrDefault("fight", "240"))){
+				if (System.currentTimeMillis() - bossSince > 1000L * Integer.parseInt(arg.getOrDefault("fight", "400"))){
 					shot("fight-not-over-" + Dungeon.depth + "-" + Dungeon.branch);
 					StringBuilder who = new StringBuilder();
 					for (Mob m : l.mobs) who.append(' ').append(m.getClass().getSimpleName()).append('@').append(m.pos).append(' ').append(m.HP).append('/').append(m.HT).append(' ').append(m.state == null ? "" : m.state.getClass().getSimpleName()).append(m.isInvulnerable(hero.getClass()) ? " invulnerable" : "");
@@ -835,8 +835,35 @@ public class Bot extends ShatteredPixelDungeon {
 					else if (r < 12) useSkill(hero);
 					else if (r < 16){ lastAction = "walk in the arena"; GameScene.handleCell(randomPassable(hero)); }
 					else if (boss != null){
+						//waiting away from Yog: only what comes to the hero is fought, or it would go back and the fist would never leave
+						if (bossWaits > 0){
+							bossWaits--;
+							Mob beside = null;
+							boolean came = false;
+							for (Mob m : l.mobs){
+								if (!m.isAlive() || m.alignment != Char.Alignment.ENEMY || m.isInvulnerable(hero.getClass())) continue;
+								if (l.adjacent(hero.pos, m.pos)) beside = m;
+								if (m instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.YogFist) came = true;
+							}
+							if (came) bossWaits = 0;
+							else if (beside != null){
+								lastAction = "attack " + beside.getClass().getSimpleName() + " while waiting";
+								GameScene.handleCell(beside.pos);
+								return true;
+							} else {
+								lastAction = "wait for the boss to come";
+								hero.rest(false);
+								return true;
+							}
+						}
 						//what protects a boss goes first: pylons, fists, minions
-						if (boss.isInvulnerable(hero.getClass()) || rnd.nextInt(4) == 0){
+						Mob shielded = null, open = null;
+						for (Mob m : l.mobs) if (m.isAlive() && m instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.YogFist){
+							if (m.isInvulnerable(hero.getClass())) shielded = m;
+							else open = m;
+						}
+						if (open != null) boss = open;
+						else if (shielded == null && (boss.isInvulnerable(hero.getClass()) || rnd.nextInt(4) == 0)){
 							Mob best = null;
 							for (Mob m : l.mobs) if (m != boss && m.isAlive() && m.alignment != Char.Alignment.ALLY && !(m instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.NPC)
 									&& !m.isInvulnerable(hero.getClass()) && (best == null || l.distance(hero.pos, m.pos) < l.distance(hero.pos, best.pos))) best = m;
@@ -845,19 +872,14 @@ public class Bot extends ShatteredPixelDungeon {
 						//the Lich comes back at full strength while its jar stands
 						for (Mob m : l.mobs) if (m.isAlive() && m instanceof com.shatteredpixel.shatteredpixeldungeon.fork.regions.mobs.JarOfSouls) boss = m;
 						//a fist beside Yog can't be hurt, and shoots from there while it sees the hero: out of its sight, it comes
-						if (bossWaits > 0){
-							bossWaits--;
-							lastAction = "wait for the boss to come";
-							hero.rest(false);
-							return true;
-						}
-						if (boss.isInvulnerable(hero.getClass()) && bossTaps % 5 == 0){
+						if (shielded != null && open == null){
+							boss = shielded;
 							int away = randomPassable(hero);
 							for (int i = 0; i < 40 && (l.distance(away, boss.pos) < 7
 									|| new com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica(boss.pos, away, com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica.PROJECTILE).collisionPos == away); i++) away = randomPassable(hero);
 							com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation.appear(hero, away);
 							l.occupyCell(hero);
-							bossWaits = 6;
+							bossWaits = 25;
 							return true;
 						}
 						//the bot fights badly: some help, so that every part of the fight is seen in time
