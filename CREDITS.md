@@ -32,7 +32,7 @@ together into new ones; their mechanics were written again for this base.
 | [Cursed Pixel Dungeon](https://github.com/Smujb/cursed-pixel-dungeon) | Samuel Braithwaite (Smujb); graphics by Ømicrónrg9 and krauzxe | Shields, wands, artifacts, dragons |
 | [Magic Ling Pixel Dungeon](https://github.com/LingASDJ/Magic_Ling_Pixel_Dungeon) | JDSA Ling and Tianscar; lead art by Danicel_Clan, with 被子, Complexx, REN, 落白, Om9, 奈亚 and 龙蚊 | Four bosses and their helpers, trinkets |
 | [Summoning Pixel Dungeon](https://github.com/TrashboxBobylev/Summoning-Pixel-Dungeon) | Trashbox Bobylev; sprites by krauzxe, MarshalldotEXE (Conjurer) and RavenWolf | Conjurer, summoning staffs and creatures, wands, bombs, the endless Abyss |
-| [Rat King Pixel Dungeon 2](https://github.com/Zrp200/rkpd2) | Zrp200; Rat King splash by [Prolich Art](https://www.artstation.com/prolichart) | The Rat King as a hero, and his splash (`splashes/fork_rat_king.jpg`, widened) |
+| [Rat King Pixel Dungeon 2](https://github.com/Zrp200/rkpd2) | Zrp200; Rat King splash by [Prolich Art](https://www.artstation.com/prolichart) | The Rat King as a hero (his splash was used until v2.7.12) |
 | [Renewed Pixel Dungeon](https://github.com/RetroDevXP/renewed-pixel-dungeon) | RetroDevXP | Seven weapons, enchantments, bombs |
 | [Yet Another Pixel Dungeon](https://github.com/ConsideredHamster/YetAnotherPixelDungeon) | ConsideredHamster; sprites also by Bgnu-Thun, PavelProvotorov, JleHuBbluKoT and RavenWolf | The lantern and water-aware potions; sprites that reached us through Cursed and Summoning |
 
