@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon;
 
+import com.shatteredpixel.shatteredpixeldungeon.fork.ForkHooks;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.TitleScene;
@@ -69,7 +70,45 @@ public class ShatteredPixelDungeon extends Game {
 		Sample.INSTANCE.volume( SPDSettings.SFXVol()*SPDSettings.SFXVol()/100f );
 
 		Sample.INSTANCE.load( Assets.Sounds.all );
-		
+
+		ForkHooks.appStarted(); //fork: killswitch watchdog
+	}
+
+	//fork: the killswitch watches frames that never end and keeps the run on an overflow
+	@Override
+	public void render() {
+		ForkHooks.frameStarted();
+		try {
+			super.render();
+		} catch (VirtualMachineError e) {
+			ForkHooks.renderStopped(e);
+			throw e;
+		} finally {
+			ForkHooks.frameEnded();
+		}
+	}
+
+	//fork: every error the game catches counts in the run log and goes in an error report (if the player agrees)
+	@Override
+	protected void logException( Throwable tr ) {
+		try {
+			ForkHooks.errorReported(tr);
+		} catch (Throwable t) {
+			//the log below still gets it
+		}
+		super.logException(tr);
+	}
+
+	@Override
+	public void pause() {
+		ForkHooks.appPaused(true); //fork
+		super.pause();
+	}
+
+	@Override
+	public void resume() {
+		super.resume();
+		ForkHooks.appPaused(false); //fork
 	}
 
 	@Override

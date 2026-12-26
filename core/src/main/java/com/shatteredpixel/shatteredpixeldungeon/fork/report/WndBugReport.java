@@ -88,6 +88,20 @@ public class WndBugReport extends Window {
 			top = includeCrash.bottom() + GAP;
 		}
 
+		if (ErrorReports.available()){
+			CheckBox sendErrors = new CheckBox(Messages.get(this, "send_errors")){
+				@Override
+				protected void onClick() {
+					super.onClick();
+					ErrorReports.allow(checked());
+				}
+			};
+			sendErrors.checked(ErrorReports.allowed());
+			sendErrors.setRect(0, top, width, BTN_HEIGHT);
+			add(sendErrors);
+			top = sendErrors.bottom() + GAP;
+		}
+
 		Component content = new Component();
 		preview = PixelScene.renderTextBlock(6);
 		preview.setHightlighting(false);

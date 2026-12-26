@@ -40,6 +40,11 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.ArmorAbility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.fork.report.ErrorReports;
+import com.shatteredpixel.shatteredpixeldungeon.fork.report.Killswitch;
+import com.shatteredpixel.shatteredpixeldungeon.fork.report.Rescue;
 import com.shatteredpixel.shatteredpixeldungeon.fork.abyss.Abyss;
 import com.shatteredpixel.shatteredpixeldungeon.fork.ai.BeastCall;
 import com.shatteredpixel.shatteredpixeldungeon.fork.ai.HazardAI;
@@ -341,6 +346,70 @@ public class ForkHooks {
 	//Dungeon.saveAll, after the run and its floor are written
 	public static void saved(){
 		Heirloom.saved();
+		Rescue.saved();
+	}
+
+	// *** Killswitch: endless loops, stuck turns and frames, overflows (fork/report/Killswitch) ***
+
+	//Actor.process, around each turn
+	public static void acting( Actor actor ){
+		Killswitch.acting(actor);
+	}
+
+	public static void acted( Actor actor, float now ){
+		Killswitch.acted(actor, now);
+	}
+
+	//Actor.process, while the turns wait for a sprite to finish moving (null when they stop waiting)
+	public static void waitingFor( CharSprite sprite ){
+		Killswitch.waitingFor(sprite);
+	}
+
+	//GameScene's actor thread ended with this error: true if the killswitch took it
+	public static boolean actorThreadStopped( Error e ){
+		return Killswitch.actorThreadStopped(e);
+	}
+
+	//GameScene, Dungeon.saveAll: after a stop the turns don't start again and nothing saves over the last normal save
+	public static boolean killswitchTripped(){
+		return Killswitch.tripped();
+	}
+
+	//ShatteredPixelDungeon
+	public static void appStarted(){
+		Killswitch.startWatchdog();
+	}
+
+	public static void frameStarted(){
+		Killswitch.frameStarted();
+	}
+
+	public static void frameEnded(){
+		Killswitch.frameEnded();
+	}
+
+	public static void appPaused( boolean paused ){
+		Killswitch.paused(paused);
+	}
+
+	public static void renderStopped( VirtualMachineError e ){
+		Killswitch.renderStopped(e);
+	}
+
+	//ShatteredPixelDungeon.logException: an error the game caught
+	public static void errorReported( Throwable t ){
+		RunLog.errorReported(t);
+		ErrorReports.caught(t);
+	}
+
+	//WndError: an error message shown to the player
+	public static void errorShown( String message ){
+		ErrorReports.shown(message);
+	}
+
+	//Dungeon.deleteGame
+	public static void gameDeleted( int slot ){
+		Rescue.gameDeleted(slot);
 	}
 
 	//GameScene, first visit to a floor: announce the fork's floor feelings

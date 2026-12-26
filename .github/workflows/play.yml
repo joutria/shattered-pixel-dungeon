@@ -34,6 +34,10 @@ jobs:
             args: mode=play scenario=bosses locks=1 lang=es w=720 h=1280 scale=5 minutes=25 features=all items=none
           - name: abilities-en-144x256
             args: mode=play scenario=abilities to=15 locks=1 lang=en w=720 h=1280 scale=5 minutes=25 features=all items=none
+          - name: freeze-endless-en
+            args: mode=play scenario=freeze-endless lang=en w=720 h=1280 scale=5 minutes=2 features=default
+          - name: freeze-turn-es
+            args: mode=play scenario=freeze-turn lang=es w=675 h=1200 scale=5 minutes=2 features=default
           - name: ui-es-135x240
             args: mode=ui lang=es w=675 h=1200 scale=5 minutes=15
           - name: tutorial-es-135x240

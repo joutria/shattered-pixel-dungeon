@@ -27,6 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.effects.TargetedCell;
+import com.shatteredpixel.shatteredpixeldungeon.fork.ForkHooks;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
@@ -297,12 +298,14 @@ public abstract class Actor implements Bundlable {
 					try {
 						synchronized (((Char)acting).sprite) {
 							if (((Char)acting).sprite.isMoving) {
+								ForkHooks.waitingFor(((Char)acting).sprite); //fork: killswitch
 								((Char) acting).sprite.wait();
 							}
 						}
 					} catch (InterruptedException e) {
 						interrupted = true;
 					}
+					ForkHooks.waitingFor(null); //fork
 				}
 				
 				interrupted = interrupted || Thread.interrupted();
@@ -311,7 +314,9 @@ public abstract class Actor implements Bundlable {
 					doNext = false;
 					current = null;
 				} else {
+					ForkHooks.acting(acting); //fork: killswitch, endless and stuck turns
 					doNext = acting.act();
+					ForkHooks.acted(acting, now); //fork
 					if (doNext && (Dungeon.hero == null || !Dungeon.hero.isAlive())) {
 						doNext = false;
 						current = null;

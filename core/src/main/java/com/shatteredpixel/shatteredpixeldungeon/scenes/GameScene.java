@@ -802,7 +802,7 @@ public class GameScene extends PixelScene {
 	public void destroy() {
 		
 		//tell the actor thread to finish, then wait for it to complete any actions it may be doing.
-		if (!waitForActorThread( 4500, true )){
+		if (!waitForActorThread( 4500, true ) && !ForkHooks.killswitchTripped()){ //fork: a stopped turn may never end
 			Throwable t = new Throwable();
 			t.setStackTrace(actorThread.getStackTrace());
 			throw new RuntimeException("timeout waiting for actor thread! ", t);
@@ -896,13 +896,17 @@ public class GameScene extends PixelScene {
 			waterOfs = water.offsetY(); //re-assign to account for auto adjust
 		}
 
-		if (!Actor.processing() && Dungeon.hero.isAlive()) {
+		if (!Actor.processing() && Dungeon.hero.isAlive() && !ForkHooks.killswitchTripped()) { //fork: never again after a stop
 			if (actorThread == null || !actorThread.isAlive()) {
 				
 				actorThread = new Thread() {
 					@Override
 					public void run() {
-						Actor.process();
+						try {
+							Actor.process();
+						} catch (Error e){ //fork: killswitch, endless turns and overflows keep the run and go back to the title
+							if (!ForkHooks.actorThreadStopped(e)) throw e;
+						}
 					}
 				};
 
