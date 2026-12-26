@@ -2671,6 +2671,8 @@ public class Hero extends Char {
 			
 		}
 		
+		if (intentional && !smthFound) ForkHooks.searchedNothing(); //fork: the tutorial says where to stand
+
 		if (smthFound) {
 			GLog.w( Messages.get(this, "noticed_smth") );
 			Sample.INSTANCE.play( Assets.Sounds.SECRET );

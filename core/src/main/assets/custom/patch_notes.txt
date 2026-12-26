@@ -4,6 +4,8 @@
 # ICON or ITEM name | título | texto | title | text      is one change
 
 = v2.7 | 2026-12-26 | Fiestas y el taller | Holidays and the workshop
+== v2.7.14
+ICON MAGNIFY | Dónde buscar la llave del tutorial | En la sala de la llave, un _suelo de madera_ junto a la pared izquierda marca dónde ponerte, y la lección dice que toques la _lupa dos veces_. Si buscas en otro sitio, el juego te dice dónde. También en tutoriales empezados. | Where to search for the tutorial's key | In the key's room, a _wooden floor_ against the left wall marks where to stand, and the lesson says to tap the _magnifying glass twice_. If you search anywhere else, the game tells you where. Also in tutorials already in progress.
 == v2.7.13
 ICON WARNING | Recoger objetos sobre el hielo | Al andar sobre el hielo resbalabas _más allá de los objetos_ y no había forma de recogerlos. Ahora te detienes en la casilla del objeto, y si vas a por uno el hielo ya no te aleja de él. También te detienes en las escaleras. Por lo demás, el hielo resbala como siempre. También en partidas empezadas. | Picking up items on ice | Walking on ice, you slid _past the items_ and there was no way to pick them up. Now you stop on the item's tile, and when you go for one the ice no longer carries you away from it. You also stop on stairs. Otherwise, ice is as slippery as ever. In runs already in progress too.
 == v2.7.12
