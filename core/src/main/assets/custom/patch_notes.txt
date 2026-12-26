@@ -4,7 +4,7 @@
 # ICON or ITEM name | título | texto | title | text      is one change
 
 = v2.7 | 2026-12-26 | Fiestas y el taller | Holidays and the workshop
-== v2.7.8
+== v2.7.9
 ICON WARNING | El pergamino de metamorfosis cabe en la pantalla | Al elegir un talento nuevo con el _pergamino exótico de metamorfosis_, las opciones de los 16 héroes ya no se montan unas sobre otras ni se salen de la ventana: van en filas de hasta cinco. | The scroll of metamorphosis fits the screen | When you pick a new talent with the _exotic scroll of metamorphosis_, the choices from all 16 heroes no longer pile up or spill out of the window: they go in rows of up to five.
 == v2.7.4
 ICON REPEAT | Repetir la sala, también en tutoriales empezados | Si ya estabas en una sala del tutorial antes de que existiera el botón de _repetir_, te devolvía a la sala tal como la habías dejado. Ahora la prepara _de nuevo_: en la del aceite vuelven las ratas dormidas, la poción de fuego y el abismo. | Retry the room, in tutorials already in progress too | If you were already in a room of the tutorial before the _retry_ button existed, it took you back to the room just as you had left it. Now it sets it up _anew_: in the oil room, the sleeping rats, the fire potion and the chasm are back.
