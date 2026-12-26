@@ -2,7 +2,9 @@ package checks;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Rat;
 import com.shatteredpixel.shatteredpixeldungeon.effects.TargetedCell;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.watabou.noosa.Group;
@@ -61,5 +63,26 @@ public class LocksTest extends Check {
 			current.set(null, before);
 			TargetedCell.cells.clear();
 		}
+	}
+
+	//a creature dies or arrives in one thread while the other gives it a buff
+	@Test(timeout = 30_000)
+	public void addingAndRemovingCreaturesNeverBlocksTheRest() throws Exception {
+		Rat rat = new Rat();
+		rat.pos = 50;
+		for (Runnable change : new Runnable[]{ () -> Actor.add(rat), () -> Actor.remove(rat) }){
+			Thread changing = new Thread(change, "creature");
+			Thread other = new Thread(() -> Actor.findChar(1), "anything else");
+			synchronized (rat) { //what giving it a buff holds
+				changing.start();
+				while (changing.getState() != Thread.State.BLOCKED && changing.isAlive()) Thread.sleep(5);
+				Assert.assertTrue("the creature's own lock was not used: this check no longer checks anything", changing.isAlive());
+				other.start();
+				other.join(3000);
+				Assert.assertFalse("the list of actors is kept while waiting for a creature: the game can freeze", other.isAlive());
+			}
+			changing.join(5000);
+		}
+		Assert.assertNull(Actor.findChar(50));
 	}
 }
