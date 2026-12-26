@@ -31,7 +31,7 @@ class Items {
 					if (c.getEnclosingClass() != null && !Modifier.isStatic(c.getModifiers())) return;
 					c.getDeclaredConstructor();
 					String simple = c.getSimpleName();
-					if (simple.equals("EscapeCrystal") || simple.equals("Amulet") || n.contains("Skill") || simple.contains("Placeholder") || simple.equals("Item")) return;
+					if (simple.equals("EscapeCrystal") || simple.equals("Amulet") || n.contains("Skill") || simple.contains("Placeholder") || simple.equals("Item") || simple.equals("Artifact")) return;
 					@SuppressWarnings("unchecked") Class<? extends Item> ic = (Class<? extends Item>) c;
 					if (n.contains(".fork.")) fork.add(ic);
 					else if (n.contains(".artifacts.") || n.contains(".bags.") || n.contains(".quest.") || n.contains(".trinkets.")

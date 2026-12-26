@@ -17,6 +17,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroAction;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.utils.PathFinder;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -38,12 +39,33 @@ public class SlipperyIce extends Blob {
 
 	//the ice took the hero back to where it had already left them: without this they would walk in circles for ever
 	private void slid( Hero hero, int cell ){
+		hero.forgetPath();
 		if (hero.curAction != walk) landings.clear();
 		walk = hero.curAction;
 		if (walk == null || landings.add(cell)) return;
 		landings.clear();
 		hero.interrupt();
 		GLog.w(Messages.get(this, "circles"));
+	}
+
+	//steps from each cell to the item the hero is going for, or null
+	private int[] toItem = null;
+
+	private void aim( Hero hero ){
+		toItem = null;
+		if (!(hero.curAction instanceof HeroAction.PickUp)) return;
+		PathFinder.buildDistanceMap(hero.curAction.dst, Dungeon.level.passable);
+		toItem = PathFinder.distance.clone();
+	}
+
+	//going for an item, the hero doesn't let the ice carry them away from it
+	private boolean away( int from, int to ){
+		return toItem != null && toItem[to] >= toItem[from];
+	}
+
+	//the hero can stop where there is something to pick up or a way out of the floor, or they could never use them
+	private static boolean holdsHero( int cell ){
+		return Dungeon.level.heaps.get(cell) != null || Dungeon.level.getTransition(cell) != null;
 	}
 
 	@Override
@@ -84,9 +106,11 @@ public class SlipperyIce extends Blob {
 			int dist = 0;
 			int c = ch.pos;
 			//slide until the ice ends or something is in the way (at most 4 tiles)
-			while (dist < 4){
+			if (ch == Dungeon.hero) aim(Dungeon.hero);
+			while (dist < 4 && !(ch == Dungeon.hero && holdsHero(c))){
 				int next = c + dir;
 				if (!level.insideMap(next) || level.solid[next] || Actor.findChar(next) != null) break;
+				if (ch == Dungeon.hero && away(c, next)) break;
 				c = next;
 				dist++;
 				if (off[c] <= 0) break;
