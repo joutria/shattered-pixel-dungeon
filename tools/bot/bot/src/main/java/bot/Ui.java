@@ -11,6 +11,7 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndUseItem;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Scene;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +25,8 @@ class Ui {
 			"scenes.StartScene", "scenes.RankingsScene", "scenes.JournalScene", "scenes.BadgesScene", "scenes.NewsScene"};
 	static final String[] WINDOWS = {"windows.WndHero", "windows.WndJournal", "windows.WndSettings", "windows.WndGame",
 			"fork.skills.WndSkills", "fork.route.WndRouteMap", "fork.WndForkSettings", "fork.WndForkProfiles",
-			"fork.WndCombatStyle", "fork.report.WndBugReport", "fork.report.WndRunLog", "ally:orders", "ally:info", "ally:skills", "item:big"};
+			"fork.WndCombatStyle", "fork.report.WndBugReport", "fork.report.WndRunLog", "ally:orders", "ally:info", "ally:skills", "item:big",
+			"metamorph:1", "metamorph:2"};
 
 	static int step = 0, wait = 0, sceneIdx = 0, wndIdx = 0, itemIdx = 0, tab = 0;
 	static List<Item> items;
@@ -42,6 +44,18 @@ class Ui {
 			ally.alignment = com.shatteredpixel.shatteredpixeldungeon.actors.Char.Alignment.ALLY;
 			GameScene.add(ally);
 			com.shatteredpixel.shatteredpixeldungeon.fork.allies.AllyProgress.data(ally).lvl = 6;
+		}
+		if (n.startsWith("metamorph:")){
+			//the scroll of metamorphosis offers one talent per hero: with the fork's heroes, many more than Shattered's five
+			int tier = Integer.parseInt(n.substring(n.indexOf(':') + 1));
+			Field item = Item.class.getDeclaredField("curItem"); item.setAccessible(true);
+			item.set(null, new com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfMetamorphosis());
+			Field user = Item.class.getDeclaredField("curUser"); user.setAccessible(true);
+			user.set(null, Dungeon.hero);
+			Field byUse = com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfMetamorphosis.class.getDeclaredField("identifiedByUse");
+			byUse.setAccessible(true); byUse.set(null, true);
+			com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent t = Dungeon.hero.talents.get(tier - 1).keySet().iterator().next();
+			return new com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfMetamorphosis.WndMetamorphReplace(t, tier);
 		}
 		switch (n){
 			case "ally:orders": return new com.shatteredpixel.shatteredpixeldungeon.fork.allies.WndAllyOrders(ally);
@@ -92,7 +106,7 @@ class Ui {
 					if (wndIdx >= WINDOWS.length){ step = 3; wait = 0; Bot.shot("hud-full"); return; }
 					String n = WINDOWS[wndIdx];
 					try {
-						if (n.startsWith("ally:") || n.startsWith("item:")){
+						if (n.startsWith("ally:") || n.startsWith("item:") || n.startsWith("metamorph:")){
 							open = special(n);
 							GameScene.show(open);
 							tab = 0;

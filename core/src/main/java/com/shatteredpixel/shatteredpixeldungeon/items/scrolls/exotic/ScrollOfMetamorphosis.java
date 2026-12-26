@@ -259,14 +259,21 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 
 			top = text.bottom() + 2;
 
-			TalentsPane.TalentTierPane optionsPane = new TalentsPane.TalentTierPane(replaceOptions, tier, TalentButton.Mode.METAMORPH_REPLACE);
-			add(optionsPane);
-			optionsPane.title.text(" ");
-			optionsPane.setPos(0, top);
-			optionsPane.setSize(120, optionsPane.height());
-			resize((int)optionsPane.width(), (int)optionsPane.bottom());
+			//fork: with more heroes than Shattered's six there are more choices than fit in one row: rows of at most five
+			float bottom = top;
+			for (LinkedHashMap<Talent, Integer> row : ForkHooks.metamorphRows(replaceOptions)){
+				TalentsPane.TalentTierPane optionsPane = new TalentsPane.TalentTierPane(row, tier, TalentButton.Mode.METAMORPH_REPLACE);
+				add(optionsPane);
+				optionsPane.title.text(" ");
+				boolean first = bottom == top;
+				//the rows after the first go right under it, without the blank line where its title was
+				optionsPane.title.visible = first;
+				optionsPane.setPos(0, first ? bottom : bottom - optionsPane.title.height() - 4);
+				optionsPane.setSize(120, optionsPane.height());
+				bottom = optionsPane.bottom() + 4;
+			}
 
-			resize(120, (int)optionsPane.bottom());
+			resize(120, (int)bottom - 4);
 		}
 
 		@Override

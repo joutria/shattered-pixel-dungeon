@@ -1224,6 +1224,22 @@ public class ForkHooks {
 		return ForkClasses.metamorphTalent(hero, talent);
 	}
 
+	//WndMetamorphReplace: one choice per hero, so up to 15, in rows of at most five that fit its 120 pixels
+	public static final int METAMORPH_ROW = 5;
+
+	public static java.util.List<java.util.LinkedHashMap<Talent, Integer>> metamorphRows( java.util.LinkedHashMap<Talent, Integer> options ){
+		java.util.List<java.util.LinkedHashMap<Talent, Integer>> rows = new java.util.ArrayList<>();
+		int count = Math.max(1, (options.size() + METAMORPH_ROW - 1) / METAMORPH_ROW);
+		int per = Math.max(1, (options.size() + count - 1) / count); //rows as even as they can be: 7 make 4 and 3
+		java.util.LinkedHashMap<Talent, Integer> row = new java.util.LinkedHashMap<>();
+		for (java.util.Map.Entry<Talent, Integer> e : options.entrySet()){
+			if (row.size() == per){ rows.add(row); row = new java.util.LinkedHashMap<>(); }
+			row.put(e.getKey(), e.getValue());
+		}
+		rows.add(row);
+		return rows;
+	}
+
 	//VaultMirror, ClassArmor and RemainsItem: what the borrowed classes get
 	public static Item classReward( HeroClass cls ){
 		return ForkClasses.mirrorReward(cls);
