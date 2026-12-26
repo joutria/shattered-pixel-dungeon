@@ -164,6 +164,12 @@ public class Tutorial {
 		if (level != null) level.examined(cell);
 	}
 
+	//ForkHooks.searchedNothing
+	public static void searchedNothing(){
+		TutorialLevel level = level();
+		if (level != null) level.searchedNothing();
+	}
+
 	//AllyOrders.acknowledge
 	public static void ordered(){
 		TutorialLevel level = level();

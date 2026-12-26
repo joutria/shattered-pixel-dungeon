@@ -199,7 +199,9 @@ public class TutorialLevel extends Level {
 			Painter.fill(this, W - 3, middle(FIGHT) - 1, 2, 3, Terrain.GRASS);
 			//the key is in a closet behind a hidden door
 			Painter.fill(this, 3, gateRow(SECRET) + 1, 1, heights()[SECRET], Terrain.WALL);
-			map[at(3, middle(SECRET))] = Terrain.SECRET_DOOR;
+			map[hidden()] = Terrain.SECRET_DOOR;
+			//where a search finds it: the tiles next to it, marked so the lesson can say "stand here"
+			for (int y = -1; y <= 1; y++) map[hidden() + 1 + y*W] = Terrain.EMPTY_SP;
 			map[gate(SECRET)] = Terrain.LOCKED_DOOR;
 			corners(SUPPLIES, Terrain.BOOKSHELF);
 			//water, in case the flames get to you
@@ -508,6 +510,16 @@ public class TutorialLevel extends Level {
 		check();
 	}
 
+	//the hidden door of the key's closet, in the left wall of its room
+	int hidden(){
+		return at(3, middle(SECRET));
+	}
+
+	//a search that found nothing: in the key's room, say where it would
+	void searchedNothing(){
+		if (is(1, SECRET) && map[hidden()] == Terrain.SECRET_DOOR) GLog.w(text("search_closer"));
+	}
+
 	void ordered(){
 		if (is(2, CAPTIVE) && second) flag = true;
 	}
@@ -730,5 +742,7 @@ public class TutorialLevel extends Level {
 		kept = bundle.contains(KEPT) ? bundle.getInt(KEPT) : -1;
 		whole = bundle.getBoolean(WHOLE);
 		if (floor() == 2 && room < OIL && map[at(MID, gateRow(OIL) + 4)] != Terrain.CHASM) addChasm();
+		//made before v2.7.14: the key's room had no floor to stand on for the search
+		if (floor() == 1) for (int y = -1; y <= 1; y++) if (map[hidden() + 1 + y*W] == Terrain.EMPTY) map[hidden() + 1 + y*W] = Terrain.EMPTY_SP;
 	}
 }
