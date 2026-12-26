@@ -4,8 +4,10 @@
 # ICON or ITEM name | título | texto | title | text      is one change
 
 = v2.7 | 2026-12-26 | Fiestas y el taller | Holidays and the workshop
-== v2.7.11
+== v2.7.14
 ICON MAGNIFY | Dónde buscar la llave del tutorial | En la sala de la llave, un _suelo de madera_ junto a la pared izquierda marca dónde ponerte, y la lección dice que toques la _lupa dos veces_. Si buscas en otro sitio, el juego te dice dónde. También en tutoriales empezados. | Where to search for the tutorial's key | In the key's room, a _wooden floor_ against the left wall marks where to stand, and the lesson says to tap the _magnifying glass twice_. If you search anywhere else, the game tells you where. Also in tutorials already in progress.
+== v2.7.12
+ICON RANKINGS | Cada héroe en su lugar | En la pantalla de héroes, los diez héroes prestados ya no son un sprite ampliado sobre un fondo oscuro: cada uno aparece en un _lugar de su historia_, como la cueva del Gnoll, la torre de la Hechicera o el reloj del Cronomante. En el móvil en vertical el héroe queda _encima de los botones_. | Each hero in their place | On the hero screen, the ten borrowed heroes are no longer a blown-up sprite on a dark background: each one stands in _a place from their story_, like the Gnoll's cave, the Sorceress's tower or the Time Shifter's clock. On a phone held upright the hero now shows _above the buttons_.
 == v2.7.10
 ICON WARNING | El juego ya no se queda congelado al marcar casillas | Cuando un enemigo _marca las casillas_ que va a golpear (el geomante gnoll, Yog y otros jefes) justo cuando otra marca se apagaba, el juego podía _congelarse para siempre_. En la mina del herrero también pasaba si la pantalla se rehacía con una _roca en el aire_, y en cualquier piso si una criatura _moría o llegaba_ justo cuando otra cosa le daba un efecto. | The game no longer freezes when cells are marked | When an enemy _marks the cells_ it is about to hit (the gnoll geomancer, Yog and other bosses) just as another mark was fading, the game could _freeze for good_. In the blacksmith's mine it also happened if the screen was made again with a _boulder in the air_, and on any floor if a creature _died or arrived_ just as something else gave it an effect.
 == v2.7.7

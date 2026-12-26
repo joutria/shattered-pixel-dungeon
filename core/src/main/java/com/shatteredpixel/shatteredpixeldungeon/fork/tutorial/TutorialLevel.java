@@ -742,7 +742,7 @@ public class TutorialLevel extends Level {
 		kept = bundle.contains(KEPT) ? bundle.getInt(KEPT) : -1;
 		whole = bundle.getBoolean(WHOLE);
 		if (floor() == 2 && room < OIL && map[at(MID, gateRow(OIL) + 4)] != Terrain.CHASM) addChasm();
-		//made before v2.7.11: the key's room had no floor to stand on for the search
+		//made before v2.7.14: the key's room had no floor to stand on for the search
 		if (floor() == 1) for (int y = -1; y <= 1; y++) if (map[hidden() + 1 + y*W] == Terrain.EMPTY) map[hidden() + 1 + y*W] = Terrain.EMPTY_SP;
 	}
 }
