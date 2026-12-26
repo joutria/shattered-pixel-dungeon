@@ -34,6 +34,8 @@ that ignored them would pass while the game breaks (`Headless.reported` holds th
   adding or removing a creature never holds the list of actors while it waits for that creature: enemies and
   screen run in two threads, and waiting for each other freezes the game with no error. Rule: a group of the screen
   is taken before any list of ours, never after.
+- **RushTest** checks that what the boss rush's bosses put on the floor (banner, crystals, portal, jar) is in the arena
+  and not in the camp, also in fights already saved, and that a run lost to that bug goes back to its fight.
 - **TextsTest** reads the compiled game for the text keys the code asks for, asks every item, creature, trap,
   plant and visible buff for its name and description, and compares `custom.properties` with
   `custom_es.properties` (same keys, same `%s` and `%d`). Keys built while playing can only be seen if they

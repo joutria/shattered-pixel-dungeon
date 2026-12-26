@@ -24,13 +24,22 @@ class Ui {
 			"scenes.StartScene", "scenes.RankingsScene", "scenes.JournalScene", "scenes.BadgesScene", "scenes.NewsScene"};
 	static final String[] WINDOWS = {"windows.WndHero", "windows.WndJournal", "windows.WndSettings", "windows.WndGame",
 			"fork.skills.WndSkills", "fork.route.WndRouteMap", "fork.WndForkSettings", "fork.WndForkProfiles",
-			"fork.WndCombatStyle", "fork.report.WndBugReport", "fork.report.WndRunLog", "ally:orders", "ally:info", "ally:skills", "item:big"};
+			"fork.WndCombatStyle", "fork.report.WndBugReport", "fork.report.WndRunLog", "ally:orders", "ally:info", "ally:skills", "talents:replace", "item:big"};
 
 	static int step = 0, wait = 0, sceneIdx = 0, wndIdx = 0, itemIdx = 0, tab = 0;
 	static List<Item> items;
 	static Window open;
 
 	static com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob ally;
+
+	private static void setStatic( Class<?> c, String field, Object value ) throws Exception {
+		java.lang.reflect.Field f = null;
+		for (Class<?> k = c; f == null; k = k.getSuperclass()){
+			try { f = k.getDeclaredField(field); } catch (NoSuchFieldException up) {}
+		}
+		f.setAccessible(true);
+		f.set(null, value);
+	}
 
 	static Window special(String n) throws Exception {
 		if (ally == null){
@@ -47,6 +56,13 @@ class Ui {
 			case "ally:orders": return new com.shatteredpixel.shatteredpixeldungeon.fork.allies.WndAllyOrders(ally);
 			case "ally:info": return new com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoMob(ally);
 			case "ally:skills": return new com.shatteredpixel.shatteredpixeldungeon.fork.allies.AllySkills.WndAllySkills(ally);
+			case "talents:replace": //every class offers a talent here
+				Item scroll = new com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfMetamorphosis();
+				setStatic(Item.class, "curItem", scroll);
+				setStatic(Item.class, "curUser", Dungeon.hero);
+				setStatic(com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfMetamorphosis.class, "identifiedByUse", true); //it is in no bag to take it from
+				return new com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfMetamorphosis.WndMetamorphReplace(
+						Dungeon.hero.talents.get(0).keySet().iterator().next(), 1);
 			default:
 				Item it = (Item) Class.forName(P + "fork.items.staffs.Staffs$Frost").getDeclaredConstructor().newInstance();
 				it.identify();
@@ -92,7 +108,7 @@ class Ui {
 					if (wndIdx >= WINDOWS.length){ step = 3; wait = 0; Bot.shot("hud-full"); return; }
 					String n = WINDOWS[wndIdx];
 					try {
-						if (n.startsWith("ally:") || n.startsWith("item:")){
+						if (n.contains(":")){
 							open = special(n);
 							GameScene.show(open);
 							tab = 0;
