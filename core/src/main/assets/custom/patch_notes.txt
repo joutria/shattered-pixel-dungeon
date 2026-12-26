@@ -4,6 +4,8 @@
 # ICON or ITEM name | título | texto | title | text      is one change
 
 = v2.7 | 2026-12-26 | Fiestas y el taller | Holidays and the workshop
+== v2.7.10
+ICON WARNING | El juego ya no se queda congelado al marcar casillas | Cuando un enemigo _marca las casillas_ que va a golpear (el geomante gnoll, Yog y otros jefes) justo cuando otra marca se apagaba, el juego podía _congelarse para siempre_. En la mina del herrero también pasaba si la pantalla se rehacía con una _roca en el aire_. | The game no longer freezes when cells are marked | When an enemy _marks the cells_ it is about to hit (the gnoll geomancer, Yog and other bosses) just as another mark was fading, the game could _freeze for good_. In the blacksmith's mine it also happened if the screen was made again with a _boulder in the air_.
 == v2.7.4
 ICON REPEAT | Repetir la sala, también en tutoriales empezados | Si ya estabas en una sala del tutorial antes de que existiera el botón de _repetir_, te devolvía a la sala tal como la habías dejado. Ahora la prepara _de nuevo_: en la del aceite vuelven las ratas dormidas, la poción de fuego y el abismo. | Retry the room, in tutorials already in progress too | If you were already in a room of the tutorial before the _retry_ button existed, it took you back to the room just as you had left it. Now it sets it up _anew_: in the oil room, the sleeping rats, the fire potion and the chasm are back.
 == v2.7.3

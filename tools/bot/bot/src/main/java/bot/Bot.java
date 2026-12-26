@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.TitleScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.MissileSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Button;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
@@ -440,6 +441,15 @@ public class Bot extends ShatteredPixelDungeon {
 
 		if (!hero.ready){
 			notReady++;
+			//varied=1: the screen is made again (a turned phone, a changed setting) while something is in the air
+			if (phase == 1 && !redoneInFlight && "1".equals(arg.get("varied")) && rocksFlying() && rnd.nextInt(4) == 0){
+				redoneInFlight = true; //once: making the screen again also wakes a game that froze
+				say("screen made again with rocks in the air");
+				lastAction = "screen made again in the middle of " + lastAction;
+				reloads++;
+				ShatteredPixelDungeon.seamlessResetScene();
+				return;
+			}
 			if (notReady == 2000){
 				shot("hero-not-ready-" + Dungeon.depth);
 				StringBuilder dump = new StringBuilder();
@@ -663,6 +673,7 @@ public class Bot extends ShatteredPixelDungeon {
 	// ---------------------------------------------------------------- scenarios
 
 	int phase = 0, geoHits = 0;
+	boolean redoneInFlight = false;
 
 	void near(Hero hero, int pos){
 		//a player digs there with the pickaxe: the rock around it opens
@@ -692,6 +703,17 @@ public class Bot extends ShatteredPixelDungeon {
 				return;
 			}
 		}
+	}
+
+	static boolean rocksFlying(){
+		try {
+			for (Mob m : Dungeon.level.mobs){
+				if (m.sprite == null || m.sprite.parent == null) continue;
+				for (Gizmo g : members(m.sprite.parent)) if (g instanceof MissileSprite && g.exists) return true;
+				return false;
+			}
+		} catch (Exception busy) {}
+		return false;
 	}
 
 	//scenario=mine: the blacksmith's gnoll quest, straight to the mine, and the geomancer killed by the hero
@@ -737,6 +759,15 @@ public class Bot extends ShatteredPixelDungeon {
 				geoHits++;
 				lastAction = "attack a sapper (" + geoHits + ")";
 				GameScene.handleCell(target.pos);
+				return true;
+			}
+			//varied=1: a real fight also has items, skills and orders, and the hero steps back
+			if ("1".equals(arg.get("varied")) && geoHits > 3 && rnd.nextInt(3) == 0){
+				int r = rnd.nextInt(10);
+				if (r < 4) useItem(hero);
+				else if (r < 7) useSkill(hero);
+				else { lastAction = "walk away from the geomancer"; GameScene.handleCell(randomPassable(hero)); }
+				geoHits++;
 				return true;
 			}
 			if (Dungeon.level.distance(hero.pos, g.pos) > 1) near(hero, g.pos);

@@ -12,6 +12,8 @@ phone. The bot plays the real desktop game on a virtual phone screen, like a car
   windows are not covered yet.
 - **scenario=mine** (with play): goes straight to the blacksmith's mine with the gnoll quest, digs to the gnoll
   geomancer, fights its sappers and kills it, then keeps playing. Added after a player's game froze there (v2.7, floor 22).
+  With `varied=1` it also uses items and skills in that fight, and makes the screen again once with boulders in the
+  air, which froze the mine for good up to v2.7.
 - **continue**: continues a run saved by an older version (`saveAt=FLOOR` saves one).
 
 It fails (`verdict.py`) on any error the game reports, a freeze (the hero waits more than 2000 frames, or the game
