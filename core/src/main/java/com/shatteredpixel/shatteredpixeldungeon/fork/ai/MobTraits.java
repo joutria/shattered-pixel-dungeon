@@ -40,6 +40,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Succubus;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Thief;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Warlock;
 import com.shatteredpixel.shatteredpixeldungeon.fork.dev.DevCunning;
+import com.shatteredpixel.shatteredpixeldungeon.fork.tutorial.Tutorial;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 
 /**
@@ -93,6 +94,8 @@ public class MobTraits {
 
 	//cunning is derived from the actor id, so it is stable across saves without storing anything
 	public static boolean isCunning( Mob m ){
+		//the tutorial teaches the basics: nobody there dodges the fire or calls for help
+		if (Tutorial.in()) return false;
 		if (m.buff(DevCunning.class) != null) return true; //forced from the dev menu
 		if (!RANDOM_CUNNING || m.alignment != Char.Alignment.ENEMY || isSmart(m)) return false;
 		long hash = (m.id() * 0x9E3779B1L) & 0xFFFFFFFFL;
