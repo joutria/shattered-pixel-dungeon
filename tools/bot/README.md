@@ -11,6 +11,8 @@ phone. The bot plays the real desktop game on a virtual phone screen, like a car
   and every item's window, and checks their layout. Random play reaches some of the rest; of the tutorial, only `tutorial` mode's first room.
 - **scenario=mine** (with play): goes straight to the blacksmith's mine with the gnoll quest, digs to the gnoll
   geomancer, fights its sappers and kills it, then keeps playing. Added after a player's game froze there (v2.7, floor 22).
+  With `varied=1` it also uses items and skills in that fight, and makes the screen again once with boulders in the
+  air, which froze the mine for good up to v2.7.
 - **tutorial**: the tutorial's first room with real taps, as a phone sends them: the magnifying glass and then the
   statue, then pressing and holding the statue. Each must open the plaque and count for the room. It also checks that
   no tutorial enemy is cunning (they could call for help). Added after a player couldn't get past that room on a phone.
