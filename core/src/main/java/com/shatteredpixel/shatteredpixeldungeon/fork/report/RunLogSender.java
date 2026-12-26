@@ -45,7 +45,7 @@ public class RunLogSender {
 	private static final int GATES = 10; //also as in the rules
 	private static final int TRIES = 4; //gates tried for one run before leaving it for another time
 
-	//asked again from v2.7.5, when the log began to say how a run ended: the last messages and the errors caught
+	//asked again from v2.7.7, when the log began to say how a run ended: the last messages and the errors caught
 	private static final String ASKED = "fork_run_log_asked_2";
 	private static final String ALLOWED = "fork_run_log_send";
 

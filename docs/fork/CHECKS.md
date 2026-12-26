@@ -33,7 +33,11 @@ that ignored them would pass while the game breaks (`Headless.reported` holds th
 - **KillswitchTest** forces each way the game can get stuck on an actor thread like the game's: turns that never let
   time move on, an overflow, one turn that never ends, a frame that never ends (and one in the background, which must not
   count) and a sprite that never arrives. Each must be stopped (the sprite only put right), reported once, and leave the
-  last normal save untouched with the moment it stopped beside it, which can be put back.
+  last normal save untouched with the moment it stopped beside it, which can be put back. It also checks that every
+  crash, error message, caught error and stop becomes a report, that a death's run log says how the run ended, and the
+  freeze between a turn marking a cell and a frame (two locks taken in opposite order).
+- **RushTest** checks that what the boss rush's bosses put on the floor (banner, crystals, portal, jar) is in the arena
+  and not in the camp, also in fights already saved, and that a run lost to that bug goes back to its fight.
 - **TextsTest** reads the compiled game for the text keys the code asks for, asks every item, creature, trap,
   plant and visible buff for its name and description, and compares `custom.properties` with
   `custom_es.properties` (same keys, same `%s` and `%d`). Keys built while playing can only be seen if they

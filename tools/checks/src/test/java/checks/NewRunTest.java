@@ -60,7 +60,7 @@ public class NewRunTest extends Check {
 			//meant to reach the next run: the heirloom left by the last hero
 			"fork.fate.Heirloom.pending", "fork.fate.Heirloom.HEIR_DEPTH",
 			//chosen on the hero screen for the run about to be made, and put back when it is made
-			"fork.rush.Rush.picked", "fork.tutorial.Tutorial.picked", "fork.workshop.Workshop.picked",
+			"fork.rush.Rush.picked", "fork.rush.Comeback.chosen", "fork.tutorial.Tutorial.picked", "fork.workshop.Workshop.picked",
 			//a scroll waiting in a window: kept in the save, and given back or dropped when a run starts
 			"fork.quests.PendingUse.cast",
 			//the app's, not a run's: menus, windows, the title screen, the dev menu, badges, updates and sending

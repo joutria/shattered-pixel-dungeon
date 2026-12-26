@@ -132,9 +132,9 @@ public abstract class RegionMob extends Caster {
 	}
 
 	//a random cell on the level the hero cannot see, for things that come out of the walls
-	protected static int hiddenCell( Level level ){
+	protected static int hiddenCell( Level level, Mob mob ){
 		for (int tries = 0; tries < 50; tries++){
-			int c = level.randomRespawnCell(null);
+			int c = level.randomRespawnCell(mob);
 			if (c >= 0 && !level.heroFOV[c] && Actor.findChar(c) == null) return c;
 		}
 		return -1;
