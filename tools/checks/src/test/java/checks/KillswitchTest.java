@@ -284,10 +284,11 @@ public class KillswitchTest extends Check {
 		RunLog.errorReported(new NullPointerException("in the last turns"));
 		RunLog.finished(false, goo);
 		String log = RunLog.runs().get(0);
-		for (String part : new String[]{"CPD-LOG 1 | v", "killed by Goo", "\nended: F", "bosses Goo", "out of reach: Rat",
+		for (String part : new String[]{"CPD-LOG 1 | v", "killed by Goo", "\nended: F", "bosses Goo", "out of reach: Rat\n",
 				"errors: 1: NullPointerException", "suspicious: ", "Goo never hurt", "error in the last 50 turns", "\nlast: "}){
 			Assert.assertTrue("the run log should say \"" + part + "\":\n" + log, log.contains(part));
 		}
+		//only the enemy buried in the rock: rooms behind doors a player can open are within reach
 	}
 
 	// ---- actors that break the turns ----

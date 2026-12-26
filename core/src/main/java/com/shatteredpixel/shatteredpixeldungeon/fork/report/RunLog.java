@@ -41,6 +41,7 @@ import com.shatteredpixel.shatteredpixeldungeon.fork.tutorial.Tutorial;
 import com.shatteredpixel.shatteredpixeldungeon.fork.workshop.Workshop;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.ui.GameLog;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Bundlable;
@@ -394,7 +395,7 @@ public class RunLog {
 		return "normal";
 	}
 
-	//cells the hero can walk to, without the shared PathFinder, which the turns may be using
+	//cells the hero can walk to or open a way to, without the shared PathFinder, which the turns may be using
 	private static boolean[] reach( Level level, int from ){
 		int w = level.width(), len = level.length();
 		boolean[] seen = new boolean[len];
@@ -411,10 +412,16 @@ public class RunLog {
 				int n = y * w + x;
 				if (n >= len || seen[n]) continue;
 				seen[n] = true;
-				if (level.passable[n] || level.avoid[n]) queue[tail++] = n;
+				if (level.passable[n] || level.avoid[n] || opens(level.map[n])) queue[tail++] = n;
 			}
 		}
 		return seen;
+	}
+
+	//what a player can open, unlock, find or burn: a vault behind one is no bug
+	private static boolean opens( int terrain ){
+		return terrain == Terrain.LOCKED_DOOR || terrain == Terrain.HERO_LKD_DR || terrain == Terrain.CRYSTAL_DOOR
+				|| terrain == Terrain.SECRET_DOOR || terrain == Terrain.BARRICADE || terrain == Terrain.LOCKED_EXIT;
 	}
 
 	//the last lines of the game's log, which say what happened in the last turns
