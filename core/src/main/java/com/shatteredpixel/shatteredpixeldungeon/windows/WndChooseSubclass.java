@@ -41,7 +41,7 @@ import com.watabou.utils.Random;
 
 public class WndChooseSubclass extends Window {
 	
-	private static final int WIDTH		= 130;
+	private static final int WIDTH		= 129; //fork: was 130, whose frame passes the edge of the narrowest screens
 	private static final float GAP		= 2;
 	
 	public WndChooseSubclass(final TengusMask tome, final Hero hero ) {

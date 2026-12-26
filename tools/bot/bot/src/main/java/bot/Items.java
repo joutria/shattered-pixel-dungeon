@@ -31,7 +31,7 @@ class Items {
 					if (c.getEnclosingClass() != null && !Modifier.isStatic(c.getModifiers())) return;
 					c.getDeclaredConstructor();
 					String simple = c.getSimpleName();
-					if (simple.equals("EscapeCrystal") || simple.equals("Amulet") || n.contains("Skill") || simple.contains("Placeholder") || simple.equals("Item")) return;
+					if (simple.equals("EscapeCrystal") || simple.equals("Amulet") || n.contains("Skill") || simple.contains("Placeholder") || simple.equals("Item") || simple.equals("Artifact")) return;
 					//the hero's own backpack and the base of every bag: inside a backpack, they and the other bags would pass things around forever
 					if (simple.equals("Backpack") || simple.equals("Bag")) return;
 					@SuppressWarnings("unchecked") Class<? extends Item> ic = (Class<? extends Item>) c;
