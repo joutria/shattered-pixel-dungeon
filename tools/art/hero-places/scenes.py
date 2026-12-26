@@ -1,7 +1,8 @@
-"""Hero selection backgrounds, 'a place from each story': one hand-built pixel scene per borrowed hero (160x90, saved at 5x as the 800x450 splash).
+"""Hero selection backgrounds, 'a place from each story': one hand-built pixel scene per borrowed hero (a 160x90 stage in the middle of a 240x135 canvas,
+saved at 4x).
 
 Hero stands at x~82 with feet on y=59 so phones held upright show them above the buttons; the props that matter
-sit between x 56 and 106 (the part of the picture a portrait phone shows)."""
+sit between x 50 and 111 (the part of the picture a portrait phone shows)."""
 import sys, random, math
 from px import *
 from places_common import noise, place_hero, fire, gnoll_cave, sorceress_tower
@@ -9,10 +10,10 @@ from places_common import noise, place_hero, fire, gnoll_cave, sorceress_tower
 
 def bricks(cv, y0, y1, bw, bh, shades, mortar, seed, lip=0.05):
     rnd = random.Random(seed)
-    cv.rect(0, y0, W - 1, y1, mortar)
+    cv.rect(X0, y0, X1 - 1, y1, mortar)
     for by in range(y0, y1 + 1, bh):
         off = (bw // 2) if ((by - y0) // bh) % 2 else 0
-        for bx in range(-bw, W, bw):
+        for bx in range(X0 - bw, X1, bw):
             c = rnd.choice(shades)
             cv.rect(bx + off + 1, by + 1, bx + off + bw - 1, min(y1, by + bh - 1), c)
             cv.rect(bx + off + 1, by + 1, bx + off + bw - 2, by + 1, mix(hx(c), (255, 255, 255), lip))
@@ -27,11 +28,11 @@ def candle(cv, x, y, h=4, wax='#e8dccc', flame='#ffd86b'):
 def exile_pass(out, hero='exile'):
     """A frozen mountain pass at dusk: the road he was sent down, a lantern on a broken boundary post."""
     cv = Canvas()
-    cv.vgrad(0, 46, ['#1a2238', '#26314f', '#3a4466', '#5a5f80', '#8a7f95'])
-    stars(cv, 18, 21, n=20)
+    cv.vgrad(Y0, 46, ['#1a2238', '#26314f', '#3a4466', '#5a5f80', '#8a7f95'])
+    stars(cv, 18, 21, n=60)
     ridge(cv, 22, 9, '#4a5677', 31, rough=0.6)   # far peaks
     # snow caps on the far peaks
-    for x in range(W):
+    for x in range(X0, X1):
         for y in range(10, 40):
             if cv.get(x, y) == hx('#4a5677'):
                 if cv.get(x, y - 1) != hx('#4a5677') or cv.get(x, y - 2) != hx('#4a5677'):
@@ -40,22 +41,23 @@ def exile_pass(out, hero='exile'):
     ridge(cv, 34, 6, '#33405e', 17, rough=0.5)
     ridge(cv, 44, 4, '#26304a', 2)
     # snow field
-    for y in range(48, H):
-        for x in range(W):
+    for y in range(48, Y1):
+        for x in range(X0, X1):
             if y >= 50 or cv.get(x, y) == hx('#26304a'):
-                t = (y - 48) / (H - 48)
+                t = (y - 48) / (Y1 - 48)
                 cv.set(x, y, cv.dither2(x, y, hx('#b9c3dd'), hx('#d6deef'), t))
-    ridge_pts = [50 + int(2 * math.sin(x / 11)) for x in range(W)]
-    for x in range(W):
+    ridge_pts = {x: 50 + int(2 * math.sin(x / 11)) for x in range(X0, X1)}
+    for x in range(X0, X1):
         for y in range(ridge_pts[x], 52):
             cv.set(x, y, '#a3aecb')
     # the road: trodden, bluish ruts winding down to the hero
-    for y in range(52, H):
+    for y in range(52, Y1):
         c = 80 + int((y - 52) * 0.9) + int(4 * math.sin(y / 5))
         w = 2 + (y - 52) // 3
         cv.rect(c - w, y, c - w + 1, y, '#8f9abb'); cv.rect(c + w - 1, y, c + w, y, '#8f9abb')
     # dead pine trees, left and right
-    for (tx, ty, s) in ((22, 58, 1.0), (40, 54, 0.7), (128, 57, 0.9), (142, 60, 1.1)):
+    for (tx, ty, s) in ((22, 58, 1.0), (40, 54, 0.7), (128, 57, 0.9), (142, 60, 1.1), (-6, 56, 0.8), (-27, 61, 1.2), (164, 55, 0.8),
+                        (185, 62, 1.3)):
         h = int(30 * s)
         cv.rect(tx, ty - h, tx, ty, '#1e2232')
         for k in range(4, h, 4):
@@ -75,8 +77,8 @@ def exile_pass(out, hero='exile'):
     cv.poly([(63, 31), (72, 32), (71, 33), (63, 33)], '#8a3a4a')
     # snowfall, wind from the left
     rnd = random.Random(5)
-    for _ in range(170):
-        x, y = rnd.randrange(W), rnd.randrange(H)
+    for _ in range(380):
+        x, y = rnd.randrange(X0, X1), rnd.randrange(Y0, Y1)
         c = '#e8eeff' if rnd.random() < 0.6 else '#b9c3dd'
         cv.set(x, y, c)
         if rnd.random() < 0.3:
@@ -92,11 +94,11 @@ def necromancer_tombs(out, hero='necromancer'):
     """The royal tombs: a sarcophagus behind him, burial niches with skulls, green grave-light and fog."""
     cv = Canvas()
     GREEN = '#7dff9a'
-    bricks(cv, 0, 62, 10, 5, ['#1a1f1c', '#1e2420', '#222824', '#191d1a'], '#0f1211', 41)
+    bricks(cv, Y0, 62, 10, 5, ['#1a1f1c', '#1e2420', '#222824', '#191d1a'], '#0f1211', 41)
     # burial niches in rows, each with a skull or bones
     rnd = random.Random(7)
-    for ny in (8, 24):
-        for nx in range(6, W, 20):
+    for ny in (-24, -8, 8, 24):
+        for nx in range(X0 + 6, X1, 20):
             if 56 <= nx <= 100 and ny == 24:
                 continue
             cv.rect(nx, ny, nx + 11, ny + 7, '#0a0c0b'); cv.rect(nx, ny + 7, nx + 11, ny + 7, '#2c332e')
@@ -111,8 +113,8 @@ def necromancer_tombs(out, hero='necromancer'):
             else:
                 cv.line(nx + 2, ny + 6, nx + 9, ny + 5, '#b0a98e')
     # floor
-    for y in range(63, H):
-        for x in range(W):
+    for y in range(63, Y1):
+        for x in range(X0, X1):
             cv.set(x, y, cv.dither2(x, y, hx('#141816'), hx('#1a1f1c'), (y - 63) / 27))
     # the Old King's tomb door behind him: a tall arched stone door, ajar, grave-light leaking out
     dx0, dx1, dtop, dbot = 66, 98, 14, 62
@@ -144,8 +146,8 @@ def necromancer_tombs(out, hero='necromancer'):
         cv.rect(x - 1, 50, x + 1, 61, '#3a403b'); cv.rect(x - 2, 49, x + 2, 49, '#4d544e')
         candle(cv, x, 48, 4, '#cfd0c0', '#b8ffb0')
     # low fog in soft horizontal bands over the floor
-    for y in range(56, H):
-        for x in range(W):
+    for y in range(56, Y1):
+        for x in range(X0, X1):
             n = math.sin(x / 19 + y * 0.9) * 0.5 + math.sin(x / 31 - y * 0.4) * 0.5
             t = max(0, n) * min(1, (y - 56) / 10) * 0.55
             if t * 16 > BAYER[y % 4][x % 4] + 0.5:
@@ -157,20 +159,20 @@ def necromancer_tombs(out, hero='necromancer'):
 def elf_forest(out, hero='elf'):
     """An old forest at dusk: huge trunks, a shaft of gold light, tall grass, fireflies."""
     cv = Canvas()
-    cv.vgrad(0, 60, ['#1c2a22', '#24382a', '#2e4a30', '#3d5a34'])
+    cv.vgrad(Y0, 60, ['#1c2a22', '#24382a', '#2e4a30', '#3d5a34'])
     # far trunks, pale with distance
     for (x, w, c) in ((8, 5, '#2f4430'), (30, 4, '#2f4430'), (118, 4, '#2f4430'), (146, 6, '#2f4430'), (50, 3, '#334a33'),
-                      (110, 3, '#334a33')):
-        cv.rect(x, 0, x + w, 62, c)
+                      (110, 3, '#334a33'), (-24, 5, '#2f4430'), (166, 4, '#2f4430')):
+        cv.rect(x, Y0, x + w, 62, c)
     # shaft of light from the canopy onto the hero
-    for y in range(0, 62):
-        for x in range(W):
+    for y in range(Y0, 62):
+        for x in range(X0, X1):
             cx = 70 + y * 0.25
             if abs(x - cx) < 9 + y * 0.12:
                 cv.set(x, y, mix(cv.get(x, y), hx('#f0e2a0'), 0.18 if abs(x - cx) < 5 + y * 0.08 else 0.09))
     # near trunks with bark, framing him
-    for (x, w) in ((-2, 16), (126, 22)):
-        for y in range(0, 64):
+    for (x, w) in ((-2, 16), (126, 22), (-38, 13), (180, 18)):
+        for y in range(Y0, 64):
             for dx in range(w):
                 c = '#3a2c20' if (dx + y // 3) % 5 else '#2c2118'
                 if dx < 2:
@@ -181,15 +183,15 @@ def elf_forest(out, hero='elf'):
             cv.line(x + w // 2, 60, rx, 64, '#3a2c20')
     # canopy leaves along the top
     rnd = random.Random(14)
-    for _ in range(500):
-        x, y = rnd.randrange(W), int(abs(rnd.gauss(0, 7)))
+    for _ in range(1100):
+        x, y = rnd.randrange(X0, X1), Y0 + int(abs(rnd.gauss(0, 9)))
         cv.set(x, y, rnd.choice(['#1a2a1c', '#22361f', '#2c4626', '#3a5a2c']))
     # ground and tall grass
-    for y in range(60, H):
-        for x in range(W):
+    for y in range(60, Y1):
+        for x in range(X0, X1):
             cv.set(x, y, cv.dither2(x, y, hx('#2a3a22'), hx('#22301c'), (y - 60) / 30))
-    for _ in range(260):
-        x, base = rnd.randrange(W), rnd.randrange(58, H)
+    for _ in range(560):
+        x, base = rnd.randrange(X0, X1), rnd.randrange(58, Y1)
         h = rnd.randrange(3, 8)
         c = rnd.choice(['#4a6a34', '#5a7a3a', '#3a5a2a', '#6a8a44'])
         lean = rnd.choice((-1, 0, 1))
@@ -201,7 +203,7 @@ def elf_forest(out, hero='elf'):
     cv.line(100, 55, 100, 58, '#9fe0c0'); cv.set(99, 56, '#9fe0c0'); cv.set(101, 56, '#9fe0c0')
     cv.light(82, 44, 28, '#f0e2a0', strength=0.35, squash=1.2, steps=3)
     # fireflies
-    for (x, y) in ((60, 30), (66, 44), (100, 26), (108, 40), (72, 22), (96, 46), (40, 40), (120, 30)):
+    for (x, y) in ((60, 30), (66, 44), (100, 26), (108, 40), (72, 22), (96, 46), (40, 40), (120, 30), (76, 2), (94, -10), (24, 12), (150, 8)):
         cv.set(x, y, '#e8ff8a'); cv.light(x, y, 3, '#e8ff8a', strength=0.4, steps=1)
     place_hero(cv, hero, 82, 60, '#f0e2a0', -1, t=0.35)
     # grass in front of his feet
@@ -215,17 +217,18 @@ def doctor_infirmary(out, hero='doctor'):
     cv = Canvas()
     TEAL = '#7fe0d0'
     # plank wall
-    for x in range(W):
-        for y in range(0, 62):
+    for x in range(X0, X1):
+        for y in range(Y0, 62):
             c = '#2a221e' if (x // 6) % 2 else '#262019'
             if x % 6 == 0:
                 c = '#1a1512'
             cv.set(x, y, c)
-    for (y, x0, x1) in ((20, 0, 50), (36, 0, 50), (20, 112, W - 1), (36, 112, W - 1)):
+    for (y, x0, x1) in ((-10, X0, 50), (20, X0, 50), (36, X0, 50), (-10, 112, X1 - 1), (20, 112, X1 - 1), (36, 112, X1 - 1)):
         cv.rect(x0, y, x1, y + 1, '#4a3a2a')
     # jars on the shelves
     rnd = random.Random(31)
-    for (y, x0, x1) in ((20, 2, 48), (36, 2, 48), (20, 114, 158), (36, 114, 158)):
+    for (y, x0, x1) in ((-10, X0 + 2, 48), (20, X0 + 2, 48), (36, X0 + 2, 48), (-10, 114, X1 - 2), (20, 114, X1 - 2),
+                        (36, 114, X1 - 2)):
         x = x0
         while x < x1 - 3:
             w, h = rnd.choice([(3, 5), (4, 6), (3, 4), (2, 6)])
@@ -236,16 +239,16 @@ def doctor_infirmary(out, hero='doctor'):
             cv.set(x, y - h + 1, '#e0f0ee')
             x += w + rnd.randrange(1, 3)
     # drying herbs hanging from a beam
-    cv.rect(0, 4, W - 1, 6, '#3a2c20'); cv.rect(0, 6, W - 1, 6, '#2a2018')
+    cv.rect(X0, 4, X1 - 1, 6, '#3a2c20'); cv.rect(X0, 6, X1 - 1, 6, '#2a2018')
     for hx_ in range(56, 108, 9):
         cv.line(hx_, 7, hx_, 10, '#6a5a3a')
         for j in range(5):
             cv.set(hx_ - 1 + (j % 3), 11 + j, rnd.choice(['#5a7a3a', '#6a8a44', '#7a6a3a']))
     # floor
-    for y in range(62, H):
-        for x in range(W):
+    for y in range(62, Y1):
+        for x in range(X0, X1):
             cv.set(x, y, '#2c2620' if (x + y * 3) % 17 else '#221d18')
-    cv.rect(0, 61, W - 1, 61, '#1a1512')
+    cv.rect(X0, 61, X1 - 1, 61, '#1a1512')
     # operating table behind him, a sheet over it
     cv.rect(56, 46, 108, 49, '#5a4a3a'); cv.rect(58, 50, 59, 60, '#3a2c20'); cv.rect(105, 50, 106, 60, '#3a2c20')
     cv.poly([(57, 44), (107, 44), (108, 52), (100, 53), (92, 51), (80, 53), (66, 52), (56, 51)], '#b8c4c0')
@@ -267,9 +270,9 @@ def priest_chapel(out, hero='high_priest'):
     """A roofless chapel in the dungeon: tall plain windows, moonbeams, an altar where the reliquary glows."""
     cv = Canvas()
     GOLD = '#ffd98a'
-    bricks(cv, 0, 62, 12, 6, ['#2a2630', '#2e2a35', '#26222c'], '#18151c', 55, lip=0.06)
-    # three tall arched windows, night beyond
-    for wx in (36, 80, 124):
+    bricks(cv, Y0, 62, 12, 6, ['#2a2630', '#2e2a35', '#26222c'], '#18151c', 55, lip=0.06)
+    # tall arched windows, night beyond
+    for wx in (-8, 36, 80, 124, 168):
         for y in range(6, 44):
             for x in range(wx - 6, wx + 7):
                 if y > 12 or (x - wx) ** 2 + (y - 12) ** 2 <= 36:
@@ -280,17 +283,17 @@ def priest_chapel(out, hero='high_priest'):
         for (x, y) in ((wx - 3, 10), (wx + 4, 16), (wx - 4, 30), (wx + 3, 36)):
             cv.set(x, y, '#cfd6ff')
     # broken roof: a ragged gap at the top with a moonbeam falling on the altar
-    for x in range(W):
-        top = 3 + int(2 * math.sin(x / 4)) if 50 < x < 112 else -1
-        for y in range(0, top + 1):
+    for x in range(X0, X1):
+        top = Y0 + 9 + int(3 * math.sin(x / 4) + 3 * math.sin(x / 11)) if 46 < x < 116 else Y0 - 1
+        for y in range(Y0, top + 1):
             cv.set(x, y, '#0c0f22')
-    for y in range(4, 62):
-        for x in range(W):
+    for y in range(Y0, 62):
+        for x in range(X0, X1):
             if abs(x - (88 - y * 0.12)) < 6 + y * 0.08:
                 cv.set(x, y, mix(cv.get(x, y), hx('#c8d0ff'), 0.12))
     # floor and steps
-    for y in range(62, H):
-        for x in range(W):
+    for y in range(62, Y1):
+        for x in range(X0, X1):
             cv.set(x, y, '#221e28' if (x // 10 + y // 5) % 2 else '#1e1a24')
     cv.rect(52, 58, 112, 61, '#3a3542'); cv.rect(52, 58, 112, 58, '#4a4552')
     # altar behind him with the reliquary on it
@@ -311,9 +314,9 @@ def conjurer_circle(out, hero='conjurer'):
     """A summoning room: a glowing circle of runes on the floor, lecterns with open pacts, small eyes in the dark."""
     cv = Canvas()
     VIOLET = '#c58bff'
-    bricks(cv, 0, 58, 9, 5, ['#1e1a28', '#221d2e', '#1a1724'], '#110f17', 63)
-    for y in range(59, H):
-        for x in range(W):
+    bricks(cv, Y0, 58, 9, 5, ['#1e1a28', '#221d2e', '#1a1724'], '#110f17', 63)
+    for y in range(59, Y1):
+        for x in range(X0, X1):
             cv.set(x, y, cv.dither2(x, y, hx('#1a1622'), hx('#14111b'), (y - 59) / 31))
     # the circle, drawn in perspective on the floor around his feet
     cx, cy, rx, ry = 82, 66, 36, 10
@@ -348,7 +351,8 @@ def conjurer_circle(out, hero='conjurer'):
         cv.rect(lx - 4, 42, lx - 1, 44, '#e8dcc0'); cv.rect(lx + 1, 42, lx + 4, 44, '#d8ccb0'); cv.set(lx, 43, '#6a3a8a')
         cv.light(lx, 40, 6, VIOLET, strength=0.4, steps=2)
     # the creatures he can call, as eyes in the dark
-    for (x, y, c) in ((20, 30, '#ff5a5a'), (28, 44, '#ffd84a'), (134, 26, '#5affc0'), (146, 42, '#ff8a3a'), (12, 52, '#c58bff')):
+    for (x, y, c) in ((20, 30, '#ff5a5a'), (28, 44, '#ffd84a'), (134, 26, '#5affc0'), (146, 42, '#ff8a3a'), (12, 52, '#c58bff'), (-18, 38, '#ffd84a'),
+                      (174, 34, '#ff5a5a'), (40, 2, '#5affc0'), (118, -8, '#c58bff')):
         cv.set(x, y, c); cv.set(x + 2, y, c)
     # floating motes
     for _ in range(18):
@@ -363,27 +367,27 @@ def ratking_sewer(out, hero='rat_king'):
     cv = Canvas()
     MOSS = '#a6ff5a'
     # vaulted tunnel: curved brick ceiling and walls
-    bricks(cv, 0, 66, 8, 4, ['#26302a', '#2a352d', '#222b25'], '#151b17', 71)
-    for y in range(0, 40):
-        for x in range(W):
-            d = ((x - 80) / 100) ** 2 + ((y - 44) / 44) ** 2
+    bricks(cv, Y0, 66, 8, 4, ['#26302a', '#2a352d', '#222b25'], '#151b17', 71)
+    for y in range(Y0, 40):
+        for x in range(X0, X1):
+            d = ((x - 80) / 135) ** 2 + ((y - 44) / 74) ** 2
             if d > 1:
                 cv.set(x, y, '#0d110e')
     # drain grate in the ceiling with light falling through
-    cv.rect(70, 2, 94, 8, '#151b17')
+    cv.rect(70, Y0 + 2, 94, Y0 + 8, '#151b17')
     for x in range(71, 94, 3):
-        cv.rect(x, 3, x + 1, 7, '#c8d8a0')
-    for y in range(8, 62):
-        for x in range(W):
+        cv.rect(x, Y0 + 3, x + 1, Y0 + 7, '#c8d8a0')
+    for y in range(Y0 + 8, 62):
+        for x in range(X0, X1):
             if abs(x - 82) < 10 + y * 0.12:
                 cv.set(x, y, mix(cv.get(x, y), hx('#d8e8b0'), 0.1))
     # walkway and water channel
-    cv.rect(0, 60, W - 1, 66, '#2e3a32'); cv.rect(0, 60, W - 1, 60, '#3c4a40')
-    for y in range(67, H):
-        for x in range(W):
+    cv.rect(X0, 60, X1 - 1, 66, '#2e3a32'); cv.rect(X0, 60, X1 - 1, 60, '#3c4a40')
+    for y in range(67, Y1):
+        for x in range(X0, X1):
             t = math.sin(x / 3 + y) * 0.5 + 0.5
             cv.set(x, y, cv.dither2(x, y, hx('#1e3a2a'), hx('#2a4a34'), t * 0.5))
-    for x in range(0, W, 7):
+    for x in range(X0 + 5, X1, 7):
         cv.rect(x, 70 + (x // 7) % 3 * 6, x + 3, 70 + (x // 7) % 3 * 6, '#4a7a52')
     # the throne: stacked crates, a draped red cloth, a wheel of cheese
     cv.rect(66, 34, 98, 59, '#5a4028'); cv.rect(66, 34, 98, 35, '#6e5032')
@@ -421,7 +425,7 @@ def time_tower(out, hero='time_shifter'):
     """Inside his clock tower: the great clock face lit from behind, gears, falling sand, cold blue hour-light."""
     cv = Canvas()
     BLUE = '#6fc4ff'
-    bricks(cv, 0, 62, 12, 6, ['#1c2230', '#202838', '#1a1f2c'], '#10141c', 88)
+    bricks(cv, Y0, 62, 12, 6, ['#1c2230', '#202838', '#1a1f2c'], '#10141c', 88)
     # big gears in the dark, left and right
     def gear(gx, gy, r, teeth, col, dark):
         for y in range(gy - r - 3, gy + r + 4):
@@ -438,6 +442,9 @@ def time_tower(out, hero='time_shifter'):
     gear(26, 22, 14, 10, '#3a3a40', '#2a2a30')
     gear(46, 44, 8, 7, '#45403a', '#302c28')
     gear(136, 46, 16, 12, '#3a3a40', '#2a2a30')
+    gear(-12, 40, 18, 13, '#3a3a40', '#2a2a30')
+    gear(120, 8, 11, 9, '#45403a', '#302c28')
+    gear(176, 14, 17, 12, '#3a3a40', '#2a2a30')
     # the great clock face behind him, glass lit from outside
     fx, fy, fr = 82, 28, 22
     for y in range(fy - fr - 3, fy + fr + 4):
@@ -456,10 +463,10 @@ def time_tower(out, hero='time_shifter'):
     cv.disc(fx, fy, 1.5, '#5a4a2a')
     cv.light(fx, fy + 16, 44, BLUE, strength=0.45, squash=0.9, steps=4, mask=lambda x, y: math.hypot(x - fx, y - fy) > fr)
     # floor
-    for y in range(62, H):
-        for x in range(W):
+    for y in range(62, Y1):
+        for x in range(X0, X1):
             cv.set(x, y, '#242a36' if (x // 8 + y // 4) % 2 else '#1e2430')
-    cv.rect(0, 61, W - 1, 61, '#10141c')
+    cv.rect(X0, 61, X1 - 1, 61, '#10141c')
     # an hourglass on a pedestal, sand running
     hx0, hy0 = 106, 44
     cv.rect(hx0 - 3, hy0 + 14, hx0 + 3, 60, '#3a3542'); cv.rect(hx0 - 4, hy0 + 13, hx0 + 4, hy0 + 13, '#4a4552')

@@ -613,4 +613,24 @@ public class ForkUi {
 	public static String reforgeNote(){
 		return Gem.on() ? "\n\n" + Messages.get(SmithSockets.class, "reforge_note") : "";
 	}
+
+	//HeroSelectScene: the borrowed heroes' places are pixel art, saved with SPLASH_PIXEL texels for each pixel
+	public static final int SPLASH_PIXEL = 4;
+
+	//how many points of the screen one pixel of the place takes: whole, so that all are the same size, and enough to fill it
+	public static int splashPixel( int screenHeight, int textureHeight ){
+		return Math.max(1, (int)Math.ceil(screenHeight * SPLASH_PIXEL / (float)textureHeight));
+	}
+
+	//the pictures don't all have the same size: fits the one just loaded to the screen, in its middle
+	public static void fitSplash( Image splash, String art ){
+		Camera camera = Camera.main;
+		if (art.startsWith("splashes/fork_") && splash.height > 1){
+			splash.scale.set(splashPixel((int)Math.ceil(camera.height * camera.zoom), (int)splash.height) / (SPLASH_PIXEL * camera.zoom));
+		} else {
+			splash.scale.set(camera.height / splash.height);
+		}
+		splash.x = (camera.width - splash.width())/2f;
+		splash.y = (camera.height - splash.height())/2f;
+	}
 }

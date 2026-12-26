@@ -431,6 +431,8 @@ public class HeroSelectScene extends PixelScene {
 			background.texture(TextureCache.createSolid(0xFF2d2f31));
 			background.frame(0, 0, 800, 450);
 		}
+		ForkUi.fitSplash(background, cl.splashArt()); //fork
+		if (landscape()) updateFade(); //fork: places it beside the buttons
 		background.visible = true;
 		background.hardlight(1.5f,1.5f,1.5f);
 
