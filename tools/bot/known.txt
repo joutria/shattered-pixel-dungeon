@@ -11,7 +11,8 @@ layout: AboutScene: text looks unfinished or is a missing key: "
 layout: HeroSelectScene: button 'HeroBtn' sticks out of the window
 # the base class of every artifact, never shown to a player
 layout: item items.artifacts.Artifact: text looks unfinished
-# SPD's own windows with a fixed width (WndTextInput 135, WndChooseAbility 130): on the 135-wide screen, SPD's
-# smallest, their frame reaches the edge. Same in Shattered; the text and buttons inside are whole
+# SPD's own windows with a fixed width (WndTextInput 135, WndChooseAbility and WndChooseSubclass 130): on the
+# 135-wide screen, SPD's smallest, their frame reaches the edge. Same in Shattered; the text and buttons inside are whole
 layout: ui.ItemJournalButton$1: window is 135 wide on a screen 135 wide
 layout: windows.WndChooseAbility: window is 130 wide on a screen 135 wide
+layout: windows.WndChooseSubclass: window is 130 wide on a screen 135 wide

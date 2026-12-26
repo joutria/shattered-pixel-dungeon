@@ -1253,15 +1253,21 @@ public class GameScene extends PixelScene {
 	}
 
 	public static TargetedCell targetedCell(int pos, float delay){
-		if (scene != null) {
+		GameScene current = scene;
+		if (current != null) {
 			TargetedCell cell;
-			synchronized (TargetedCell.cells) {
-				if (TargetedCell.cells.containsKey(pos)) {
-					cell = TargetedCell.cells.get(pos);
-					cell.reset(pos, Actor.now()+delay);
-				} else {
-					cell = (TargetedCell) scene.targetedCells.recycle(TargetedCell.class);
-					cell.reset(pos, Actor.now()+delay);
+			//fork: the group first and the list of cells after, the same order in which the marks are drawn (Group.update,
+			//TargetedCell.update). SPD took them the other way round: an enemy marking cells just as an older mark
+			//faded left the enemies and the screen waiting for each other, and the game froze for good
+			synchronized (current.targetedCells) {
+				synchronized (TargetedCell.cells) {
+					if (TargetedCell.cells.containsKey(pos)) {
+						cell = TargetedCell.cells.get(pos);
+						cell.reset(pos, Actor.now()+delay);
+					} else {
+						cell = (TargetedCell) current.targetedCells.recycle(TargetedCell.class);
+						cell.reset(pos, Actor.now()+delay);
+					}
 				}
 			}
 			return cell;
