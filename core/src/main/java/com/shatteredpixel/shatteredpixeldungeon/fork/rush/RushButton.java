@@ -58,10 +58,17 @@ public class RushButton extends StyledButton {
 
 	@Override
 	protected void onClick(){
-		ShatteredPixelDungeon.scene().addToFront(new WndOptions(Icons.get(Icons.SKULL), Messages.get(Rush.class, "title"),
-				Messages.get(Rush.class, "explain", Rush.COUNT), Messages.get(Rush.class, "rush"), Messages.get(Rush.class, "normal")){
+		final Comeback lost = Comeback.find();
+		String text = Messages.get(Rush.class, "explain", Rush.COUNT), rush = Messages.get(Rush.class, "rush"), normal = Messages.get(Rush.class, "normal");
+		if (lost != null) text += "\n\n" + Messages.get(Comeback.class, "explain", lost.record.herolevel, lost.record.heroClass.title(), lost.stage, lost.boss());
+		String[] options = lost == null ? new String[]{ rush, normal } : new String[]{ rush, normal, Messages.get(Comeback.class, "go") };
+		ShatteredPixelDungeon.scene().addToFront(new WndOptions(Icons.get(Icons.SKULL), Messages.get(Rush.class, "title"), text, options){
 			@Override
 			protected void onSelect( int index ){
+				if (index == 2){
+					lost.start();
+					return;
+				}
 				Rush.picked = index == 0;
 				show();
 			}
