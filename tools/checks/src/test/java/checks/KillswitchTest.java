@@ -294,7 +294,7 @@ public class KillswitchTest extends Check {
 		//only the enemy buried in the rock: rooms behind doors a player can open are within reach
 	}
 
-	//the freeze the play bot found at Yog (v2.7.7): a turn marking a cell took the cells' lock and then the group's,
+	//the freeze the play bot found at Yog (v2.7.8): a turn marking a cell took the cells' lock and then the group's,
 	//while the frame takes the group's and then the cells'. Both waited for each other forever
 	@Test
 	public void markingACellWhileAFrameRunsNeverFreezes() throws Exception {

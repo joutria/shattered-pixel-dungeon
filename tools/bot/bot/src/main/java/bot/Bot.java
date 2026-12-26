@@ -60,7 +60,7 @@ import java.util.Set;
  * Plays the real desktop game on its own: random but plausible moves, every item's actions, every window's
  * buttons. Records what the game reports as a crash, what freezes, and pictures of every new window.
  *
- * java bot.Bot key=value ...   out=DIR mode=play|continue|ui lang=en|es w=405 h=720 scale=3 seed=1 hero=0
+ * java bot.Bot key=value ...   out=DIR mode=play|continue|ui|tutorial lang=en|es w=405 h=720 scale=3 seed=1 hero=0
  *                              scenario=mine (the blacksmith's gnoll quest: dig to the geomancer and kill it)
  *                              minutes=10 floors=99 items=all|none saveAt=FLOOR (save and quit there)
  */
@@ -261,6 +261,9 @@ public class Bot extends ShatteredPixelDungeon {
 				} else if (mode.equals("ui")){
 					state = "ui";
 					return;
+				} else if (mode.equals("tutorial")){
+					state = "tutorial";
+					return;
 				} else {
 					newGame();
 				}
@@ -271,6 +274,9 @@ public class Bot extends ShatteredPixelDungeon {
 				return;
 			case "ui":
 				Ui.tick(this, s);
+				return;
+			case "tutorial":
+				TutorialRun.tick(this, s);
 				return;
 		}
 	}
