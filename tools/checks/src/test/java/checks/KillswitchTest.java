@@ -176,6 +176,31 @@ public class KillswitchTest extends Check {
 	}
 
 	@Test
+	public void aTurnThatNobodyEndsIsPutRight() throws Exception {
+		set("Killswitch", "LOST_MS", 1000L);
+		Dungeon.hero.ready = false;
+		Forgetful forgetful = new Forgetful();
+		Actor.add(forgetful);
+		Thread turns = actorThread(0);
+		Killswitch.startWatchdog();
+		long end = System.currentTimeMillis() + 20_000;
+		while (forgetful.turns < 2 && System.currentTimeMillis() < end){
+			drawFrame();
+			//as GameScene does in every frame
+			if (!Actor.processing()) synchronized (turns){ turns.notify(); }
+			Thread.sleep(20);
+		}
+		turns.interrupt();
+		turns.join(5_000);
+		Assert.assertEquals("the turns still wait for an animation that never ended", 2, forgetful.turns);
+		Assert.assertFalse("a turn that was put right must not stop the game", Killswitch.tripped());
+		Assert.assertEquals("the turn should be reported, nothing else", 1, Headless.reported.size());
+		Headless.reported.clear();
+		String report = read(reports().get(0));
+		Assert.assertTrue("no report of whose turn it was: " + report, report.contains("LOST_TURN") && report.contains("Forgetful"));
+	}
+
+	@Test
 	public void aFrameThatNeverEndsClosesTheGame() throws Exception {
 		set("Killswitch", "FRAME_MS", 1000L);
 		byte[] good = slotFiles();
@@ -337,6 +362,17 @@ public class KillswitchTest extends Check {
 			acted = true;
 			spend(1);
 			keepActorThreadAlive = false;
+			return false;
+		}
+	}
+
+	//waits for something that never comes, like an attack whose animation was cut
+	private static class Forgetful extends Char {
+		{ actPriority = VFX_PRIO; }
+		volatile int turns;
+		@Override
+		protected boolean act(){
+			if (++turns == 2) keepActorThreadAlive = false;
 			return false;
 		}
 	}

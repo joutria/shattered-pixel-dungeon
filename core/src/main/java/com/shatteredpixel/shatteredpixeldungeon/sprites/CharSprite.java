@@ -315,6 +315,14 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		turnTo( from, to );
 	}
 
+	//fork: what it is drawing now, for the report of a turn that never ended
+	public String animation(){
+		String name = curAnim == null ? "no animation" : curAnim == idle ? "idle" : curAnim == run ? "run" : curAnim == attack ? "attack"
+				: curAnim == operate ? "operate" : curAnim == zap ? "zap" : curAnim == die ? "die" : "another animation";
+		return name + (finished ? ", finished" : "") + (paused ? ", paused" : "") + (isMoving ? ", moving" : "")
+				+ (alive ? "" : ", gone") + (animCallback != null ? ", waiting to call back" : "");
+	}
+
 	public void die() {
 		sleeping = false;
 		processStateRemoval( State.PARALYSED );

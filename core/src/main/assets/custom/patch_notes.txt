@@ -4,6 +4,8 @@
 # ICON or ITEM name | título | texto | title | text      is one change
 
 = v2.7 | 2026-12-26 | Fiestas y el taller | Holidays and the workshop
+== v2.7.17
+ICON WARNING | El juego sigue si un turno no acaba | Si un ataque o un hechizo se queda _a medias_ y nadie termina el turno, el juego ya no se queda parado: a los _15 segundos_ sigue solo. Si aceptas, envía un _informe_ de dónde ocurrió, para arreglar la causa. | The game goes on if a turn never ends | If an attack or a spell stops _halfway_ and nothing ends the turn, the game no longer stays stuck: after _15 seconds_ it goes on by itself. If you agree, it sends a _report_ of where it happened, so the cause can be fixed.
 == v2.7.16
 ICON WARNING | Los enanos necrófagos ya no congelan el juego | Cuando un _enano necrófago_ caía y otro enlazado moría con él, también en el combate del _Rey de los Enanos_, el juego podía _congelarse para siempre_. | Ghouls no longer freeze the game | When a _dwarven ghoul_ fell and another ghoul linked to it died with it, also in the _Dwarf King's_ fight, the game could _freeze for good_.
 ICON TALENT | Los hechizos del rey rata caben en su ventana | El _rey rata_ sabe tantos hechizos que los botones del _tomo sagrado_ se salían de la ventana. Ahora pasan a otra fila. | The rat king's spells fit in their window | The _rat king_ knows so many spells that the _holy tome's_ buttons stuck out of the window. Now they go on to another row.

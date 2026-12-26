@@ -252,6 +252,11 @@ public abstract class Actor implements Bundlable {
 		}
 	}
 
+	//fork: whose turn has begun and not ended yet, or null
+	public static Actor turnOf(){
+		return current;
+	}
+
 	public static boolean processing(){
 		return current != null;
 	}

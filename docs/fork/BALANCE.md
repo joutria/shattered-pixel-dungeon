@@ -99,7 +99,7 @@ that finds its gates closed stays on the phone and is sent another time.
   same database with their own node and gates: `reports/` with `r0` to `r4`, one report per gate per hour, up to 8000
   characters, starting with `CPD-ERR 1 | v`. That is 120 a day at most, about 1 MB, so they can't fill the free plan
   either. `GATES` and `MAX_LENGTH` in `ErrorReports` must match the rules. Each report starts with the version and what
-  stopped (`ENDLESS_TURNS`, `OVERFLOW`, `STUCK_TURN`, `STUCK_SCREEN`, `STUCK_SPRITE`, or `CRASH`, `SHOWN`, `CAUGHT`), then where in the code, then the
+  stopped (`ENDLESS_TURNS`, `OVERFLOW`, `STUCK_TURN`, `STUCK_SCREEN`, `STUCK_SPRITE`, `LOST_TURN`, or `CRASH`, `SHOWN`, `CAUGHT`), then where in the code, then the
   run's data, like "Report a bug".
 - Changing the rules: they are published by hand in the console. `try.sh`, next to them, tries them first with Firebase's
   emulator.
