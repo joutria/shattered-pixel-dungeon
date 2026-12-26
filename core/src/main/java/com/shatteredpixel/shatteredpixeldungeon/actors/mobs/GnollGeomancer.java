@@ -111,13 +111,14 @@ public class GnollGeomancer extends Mob {
 		}
 
 		if (throwingRocksFromPos != null){
-			boolean attacked = false;
+			ArrayList<Integer> rocks = new ArrayList<>();
 			for (int rock : throwingRocksFromPos) {
 				if (rock != -1 && Dungeon.level.map[rock] == Terrain.MINE_BOULDER) {
-					attacked = true;
-					GnollGeomancer.doRockThrowAttack(this, rock, throwingRockToPos);
+					rocks.add(rock);
 				}
 			}
+			boolean attacked = !rocks.isEmpty();
+			if (attacked) GnollGeomancer.doRockThrowAttack(this, rocks, throwingRockToPos);
 
 			throwingRocksFromPos = null;
 			throwingRockToPos = -1;
@@ -694,10 +695,18 @@ public class GnollGeomancer extends Mob {
 		}
 	}
 
-	private static int rocksInFlight = 0;
-	private static ArrayList<Char> knockedChars = new ArrayList<>();
+	//fork: the rocks of one throw are counted together, and each throw has its own count. SPD kept one count for the
+	//whole game: when the screen was made again with rocks in the air they never landed, the count never went back
+	//to 0 and every later throw left the game waiting forever, until the app was closed
+	public static void doRockThrowAttack( Char source, ArrayList<Integer> rocks, int to ){
+		int[] inFlight = { rocks.size() };
+		ArrayList<Char> knockedChars = new ArrayList<>();
+		for (int from : rocks){
+			throwRock( source, from, to, inFlight, knockedChars );
+		}
+	}
 
-	public static void doRockThrowAttack( Char source, int from, int to ){
+	private static void throwRock( Char source, int from, int to, int[] inFlight, ArrayList<Char> knockedChars ){
 
 		Level.set(from, Terrain.EMPTY);
 		GameScene.updateMap(from);
@@ -750,15 +759,11 @@ public class GnollGeomancer extends Mob {
 							Dungeon.level.pressCell(rockPath.collisionPos);
 						}
 
-						rocksInFlight--;
-						if (rocksInFlight <= 0) {
-							rocksInFlight = 0;
+						if (--inFlight[0] <= 0) {
 							source.next();
-							knockedChars.clear();
 						}
 					}
 				} );
-		rocksInFlight++;
 	}
 
 	public static class Boulder extends Item {

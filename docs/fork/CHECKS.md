@@ -33,6 +33,10 @@ that ignored them would pass while the game breaks (`Headless.reported` holds th
 - **ItemsTest** (artifact levels, bag sizes, the hollow rose), **ItemLinksTest** (items that join), **SkillsTest** and
   **TrinketSkillsTest** (what becomes an ability, also in older saves), **BossStrengthTest** (bosses that grow with
   their region) and **ExpeditionTest** (the surveyor's log) check one system each.
+- **LocksTest** checks that an enemy marking cells never holds what the screen needs to draw older marks, and that
+  adding or removing a creature never holds the list of actors while it waits for that creature: enemies and
+  screen run in two threads, and waiting for each other freezes the game with no error. Rule: a group of the screen
+  is taken before any list of ours, never after.
 - **RushTest** checks that what the boss rush's bosses put on the floor (banner, crystals, portal, jar) is in the arena
   and not in the camp, also in fights already saved, and that a run lost to that bug goes back to its fight.
 - **TextsTest** reads the compiled game for the text keys the code asks for, asks every item, creature, trap,
