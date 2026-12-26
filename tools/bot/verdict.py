@@ -56,7 +56,7 @@ else:
     if "mode=ui" in start and "why: ui done" not in text:
         problems.append("the window pass stopped before it went through every window on its list")
 
-    for scenario, end in (("bosses", "why: every boss"), ("abilities", "why: every ability")):
+    for scenario, end in (("bosses", "why: every boss"), ("abilities", "why: every ability"), ("swaps", "why: every misc item")):
         if "scenario=" + scenario in start and end not in text:
             problems.append("scenario " + scenario + " stopped before it reached its end")
 

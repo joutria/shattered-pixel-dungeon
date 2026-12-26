@@ -18,6 +18,8 @@ phone. The bot plays the real desktop game on a virtual phone screen, like a car
   way down must be in reach. The bot hits hard: it checks that a fight can be finished, not how hard it is.
 - **scenario=abilities** (with play): every armor ability of the heroes from `hero=N` to `to=M`, with a subclass and all
   talents, `taps=60` actions each. Random play hardly ever gets to them.
+- **scenario=swaps** (with play): every ring and artifact swapped out of full misc slots, from its own slot and from the
+  shared one, and then put on instead of another, through the window that asks which one goes.
 - **scenario=freeze-endless|overflow|turn|sprite** (with play): breaks the turns with the dev menu's Killswitch tests
   after 40 hero actions. The game must stop by itself, ask on the title which copy to continue from, and continue from the
   moment it stopped (for `turn` it closes, as for players, with its copy kept; for `sprite` the turns go on by themselves).

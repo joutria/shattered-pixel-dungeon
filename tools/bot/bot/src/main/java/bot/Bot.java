@@ -22,6 +22,14 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.desktop.DesktopPlatformSupport;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.KindofMisc;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HornOfPlenty;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SandalsOfNature;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TalismanOfForesight;
+import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
+import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfForce;
+import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfMight;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
@@ -850,6 +858,7 @@ public class Bot extends ShatteredPixelDungeon {
 	boolean scenario(Hero hero) throws Exception {
 		if ("bosses".equals(arg.get("scenario"))) return bosses(hero);
 		if ("abilities".equals(arg.get("scenario"))) return abilities(hero);
+		if ("swaps".equals(arg.get("scenario"))) return swaps(hero);
 		String sc = arg.getOrDefault("scenario", "");
 		if (sc.startsWith("freeze-")) return freeze(hero, sc.substring(7));
 		if (!"mine".equals(arg.get("scenario"))) return false;
@@ -912,6 +921,53 @@ public class Bot extends ShatteredPixelDungeon {
 			return true;
 		}
 		return false;
+	}
+
+	//scenario=swaps: every artifact and ring is swapped out of full misc slots, and then in, with the window that asks which one goes
+	List<Class<? extends Item>> miscs;
+	int swapAt = 0;
+
+	boolean swaps(Hero hero) throws Exception {
+		if (miscs == null){
+			miscs = new ArrayList<>();
+			for (Class<? extends Item> c : Items.pool()) if (KindofMisc.class.isAssignableFrom(c)) miscs.add(c);
+		}
+		if (swapAt >= miscs.size() * 5){ finish("every misc item was swapped"); return true; }
+		KindofMisc item = (KindofMisc) miscs.get(swapAt / 5).getDeclaredConstructor().newInstance();
+		//worn in its own slot or in the shared one, for a ring or an artifact; or put on instead of another
+		int way = swapAt++ % 5;
+		boolean shared = way == 1 || way == 3, isRing = item instanceof Ring;
+		KindofMisc fresh = way == 4 ? item : way < 2 ? new RingOfMight() : new HornOfPlenty();
+		for (KindofMisc m : new KindofMisc[]{hero.belongings.artifact, hero.belongings.misc, hero.belongings.ring})
+			if (m != null){ m.cursed = false; m.doUnequip(hero, false, false); }
+		hero.belongings.artifact = !isRing && !shared && way != 4 ? (Artifact) item : new SandalsOfNature();
+		hero.belongings.ring = isRing && !shared && way != 4 ? (Ring) item : new RingOfForce();
+		hero.belongings.misc = shared ? item : fresh instanceof Ring ? new TalismanOfForesight() : new RingOfForce();
+		KindofMisc[] slots = {hero.belongings.artifact, hero.belongings.misc, hero.belongings.ring};
+		for (KindofMisc m : slots){ m.cursed = false; m.activate(hero); }
+		fresh.cursed = false;
+		int pick = way == 4 ? rnd.nextInt(3) : shared ? 1 : isRing ? 2 : 0;
+		KindofMisc worn = slots[pick];
+		List<Item> bag = hero.belongings.backpack.items;
+		if (bag.size() > 15) bag.get(bag.size() - 1).detachAll(hero.belongings.backpack);
+		bag.add(fresh);
+		Dungeon.quickslot.setSlot(0, swapAt % 2 == 0 ? fresh : worn);
+		lastAction = "swap " + worn.getClass().getSimpleName() + " (slot " + pick + ") for " + fresh.getClass().getSimpleName();
+		fresh.doEquip(hero);
+		Window w = topWindow(Game.scene());
+		if (w == null){ say("no window: " + lastAction); return true; } //two of the same artifact can't be worn
+		for (KindofMisc m : new KindofMisc[]{worn, fresh})
+			if (m.title().contains(com.shatteredpixel.shatteredpixeldungeon.messages.Messages.NO_TEXT_FOUND)) error("scenario", new IllegalStateException("no name for " + m.getClass()));
+		w.hide();
+		Method select = w.getClass().getDeclaredMethod("onSelect", int.class);
+		select.setAccessible(true);
+		try {
+			select.invoke(w, pick);
+		} catch (java.lang.reflect.InvocationTargetException e){
+			error("scenario", e.getCause());
+		}
+		if (!fresh.isEquipped(hero) || worn.isEquipped(hero)) error("scenario", new IllegalStateException("not swapped: " + lastAction));
+		return true;
 	}
 
 	//scenario=bosses: every boss of the way down, one after another. A fight must end, and what it leaves must be in reach
