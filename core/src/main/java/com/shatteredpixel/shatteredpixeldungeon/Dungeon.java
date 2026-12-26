@@ -718,6 +718,7 @@ public class Dungeon {
 	}
 	
 	public static void saveAll() throws IOException {
+		if (ForkHooks.killswitchTripped()) return; //fork: after a stop, nothing saves over the last normal save
 		if (hero != null && (hero.isAlive() || WndResurrect.instance != null)) {
 			
 			Actor.fixTime();
@@ -872,6 +873,7 @@ public class Dungeon {
 		FileUtils.overwriteFile(GamesInProgress.gameFile(save), 1);
 		
 		GamesInProgress.delete( save );
+		ForkHooks.gameDeleted( save ); //fork: killswitch copies of this run
 	}
 	
 	public static void preview( GamesInProgress.Info info, Bundle bundle ) {

@@ -68,7 +68,7 @@ public class NewRunTest extends Check {
 			"fork.badges.BadgeSky.last", "fork.badges.ForkBadges.wait", "fork.dev.DevCatalog.cachedLang",
 			"fork.dev.WndDevMobs.forceCunning", "fork.dev.WndDevSearch.kind", "fork.dev.WndDevSearch.query",
 			"fork.dev.WndDevSearch.topic", "fork.hero.PressureBar.barWidth", "fork.journal.NotesView.page",
-			"fork.report.RunLogSender.sending", "fork.ui.ForkGuide.current", "fork.ui.InterfaceStyle.current",
+			"fork.report.RunLogSender.sending", "fork.report.ErrorReports.sending", "fork.report.ErrorReports.added", "fork.ui.ForkGuide.current", "fork.ui.InterfaceStyle.current",
 			"fork.ui.TitleScenery.clock", "fork.ui.TitleScenery.daysGone", "fork.ui.TitleScenery.place",
 			"fork.update.ForkUpdateBar.announcedBuild"));
 

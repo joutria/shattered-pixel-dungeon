@@ -109,13 +109,13 @@ public class BugReport {
 	}
 
 	//reports are public, so the computer user's folder never goes in them
-	private static String clean( String text ){
+	static String clean( String text ){
 		String home = System.getProperty("user.home");
 		if (home != null && home.length() > 1) text = text.replace(home, "~");
 		return text;
 	}
 
-	private static String shorten( String text ){
+	static String shorten( String text ){
 		return text.replace("com.shatteredpixel.shatteredpixeldungeon.", "")
 				.replace("com.watabou.", "")
 				.replace("com.badlogic.gdx.", "");
@@ -146,13 +146,19 @@ public class BugReport {
 	 */
 	public static String crashed( Throwable error ){
 		String report = trace(error) + "\n\n" + data(Dungeon.hero != null);
+		keepCrash(report);
+		ErrorReports.crashed(error);
+		return report;
+	}
+
+	//for the in-game report button, also used by the Killswitch when the game goes on without crashing
+	static void keepCrash( String report ){
 		try {
 			String when = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ENGLISH).format(new Date());
 			crashFile().writeString(when + "\n" + report, false, "UTF-8");
 		} catch (Throwable t){
 			//the report is still shown on the crash screen
 		}
-		return report;
 	}
 
 	private static FileHandle crashFile(){

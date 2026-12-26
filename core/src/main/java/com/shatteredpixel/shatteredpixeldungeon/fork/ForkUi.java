@@ -58,6 +58,8 @@ import com.shatteredpixel.shatteredpixeldungeon.fork.skills.SkillsIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.fork.items.bags.TokenPouch;
 import com.shatteredpixel.shatteredpixeldungeon.fork.items.gear.Gear;
 import com.shatteredpixel.shatteredpixeldungeon.fork.items.staffs.SummonStaff;
+import com.shatteredpixel.shatteredpixeldungeon.fork.report.ErrorReports;
+import com.shatteredpixel.shatteredpixeldungeon.fork.report.Killswitch;
 import com.shatteredpixel.shatteredpixeldungeon.fork.report.RunLogSender;
 import com.shatteredpixel.shatteredpixeldungeon.fork.report.WndBugReport;
 import com.shatteredpixel.shatteredpixeldungeon.fork.report.WndRunLog;
@@ -294,8 +296,10 @@ public class ForkUi {
 
 	// *** Title, endings and updates ***
 
-	//TitleScene: anonymous run logs
+	//TitleScene: a run the killswitch stopped, error reports, anonymous run logs. One question at a time
 	public static void titleShown( Scene title ){
+		if (Killswitch.atTitle(title)) return;
+		if (ErrorReports.atTitle(title)) return;
 		RunLogSender.atTitle(title);
 	}
 

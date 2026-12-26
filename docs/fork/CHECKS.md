@@ -34,6 +34,11 @@ that ignored them would pass while the game breaks (`Headless.reported` holds th
 - **ItemsTest** (artifact levels, bag sizes, the hollow rose), **ItemLinksTest** (items that join), **SkillsTest** and
   **TrinketSkillsTest** (what becomes an ability, also in older saves), **BossStrengthTest** (bosses that grow with
   their region) and **ExpeditionTest** (the surveyor's log) check one system each.
+- **KillswitchTest** forces each way the game can get stuck on an actor thread like the game's: turns that never let
+  time move on, an overflow, one turn that never ends, a frame that never ends (and one in the background, which must not
+  count) and a sprite that never arrives. Each must be stopped (the sprite only put right), reported once, and leave the
+  last normal save untouched with the moment it stopped beside it, which can be put back. It also checks that every
+  crash, error message, caught error and stop becomes a report, that a death's run log says how the run ended.
 - **LocksTest** checks that an enemy marking cells never holds what the screen needs to draw older marks, and that
   adding or removing a creature never holds the list of actors while it waits for that creature: enemies and
   screen run in two threads, and waiting for each other freezes the game with no error. Rule: a group of the screen

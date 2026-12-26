@@ -13,6 +13,9 @@ phone. The bot plays the real desktop game on a virtual phone screen, like a car
   geomancer, fights its sappers and kills it, then keeps playing. Added after a player's game froze there (v2.7, floor 22).
   With `varied=1` it also uses items and skills in that fight, and makes the screen again once with boulders in the
   air, which froze the mine for good up to v2.7.
+- **scenario=freeze-endless|overflow|turn|sprite** (with play): breaks the turns with the dev menu's Killswitch tests
+  after 40 hero actions. The game must stop by itself, ask on the title which copy to continue from, and continue from the
+  moment it stopped (for `turn` it closes, as for players, with its copy kept; for `sprite` the turns go on by themselves).
 - **tutorial**: the tutorial's statue and key rooms with real taps, as a phone sends them: the magnifying glass and then
   the statue, then pressing and holding the statue (each must open the plaque and count); in the key's room a search
   from the wrong wall (it must say where to stand), the marked floor and the magnifying glass twice, the key and the

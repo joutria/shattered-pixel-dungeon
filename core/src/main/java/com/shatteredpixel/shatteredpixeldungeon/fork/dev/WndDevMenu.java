@@ -237,6 +237,13 @@ public class WndDevMenu extends Window {
 			}});
 		}
 
+		header(out, "sec_freeze");
+		for (final DevFreeze f : DevFreeze.values()){
+			confirmButton(out, "freeze_" + f.name().toLowerCase(java.util.Locale.ENGLISH), new Runnable() { public void run() {
+				f.run();
+			}});
+		}
+
 		header(out, "sec_scenes");
 		for (final StoryScene scene : StoryScene.values()){
 			button(out, "scene_" + scene.name().toLowerCase(java.util.Locale.ENGLISH), new Runnable() { public void run() {
