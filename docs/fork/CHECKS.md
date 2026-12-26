@@ -40,9 +40,10 @@ that ignored them would pass while the game breaks (`Headless.reported` holds th
   last normal save untouched with the moment it stopped beside it, which can be put back. It also checks that every
   crash, error message, caught error and stop becomes a report, that a death's run log says how the run ended.
 - **LocksTest** checks that an enemy marking cells never holds what the screen needs to draw older marks, and that
-  adding or removing a creature never holds the list of actors while it waits for that creature: enemies and
+  adding or removing a creature never holds the list of actors while it waits for that creature, nor the creature while its buffs go: enemies and
   screen run in two threads, and waiting for each other freezes the game with no error. Rule: a group of the screen
-  is taken before any list of ours, never after.
+  is taken before any list of ours, never after. The bot finds new ones with `locks=1`.
+- **BagsTest** hands out random items and bags with a full backpack: nothing is lost or doubled, and it always ends.
 - **RushTest** checks that what the boss rush's bosses put on the floor (banner, crystals, portal, jar) is in the arena
   and not in the camp, also in fights already saved, and that a run lost to that bug goes back to its fight.
 - **TextsTest** reads the compiled game for the text keys the code asks for, asks every item, creature, trap,

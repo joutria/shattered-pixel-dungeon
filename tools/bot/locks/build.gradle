@@ -1,0 +1,16 @@
+apply plugin: 'java'
+
+compileJava.options.encoding = 'UTF-8'
+
+dependencies {
+	//the ASM that comes with Gradle: nothing to download, as Maven Central sometimes refuses (429) the many jobs of a pull request
+	implementation fileTree("${gradle.gradleHomeDir}/lib") { include 'asm-9*.jar', 'asm-commons-9*.jar', 'asm-tree-9*.jar' }
+}
+
+//one jar with everything in it: that is how java takes an agent
+jar {
+	from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
+	exclude 'module-info.class', 'META-INF/versions/**'
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+	manifest { attributes 'Premain-Class': 'locks.LockAgent' }
+}

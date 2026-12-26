@@ -1278,15 +1278,21 @@ public abstract class Char extends Actor {
 		return true;
 	}
 	
-	public synchronized void remove( Class<? extends Buff> buffClass ) {
+	public void remove( Class<? extends Buff> buffClass ) {
 		for (Buff buff : buffs( buffClass )) {
 			remove( buff );
 		}
 	}
 	
 	@Override
-	protected synchronized void onRemove() {
-		for (Buff buff : buffs.toArray(new Buff[buffs.size()])) {
+	protected void onRemove() {
+		//fork: the lock is not kept while buffs go: one can kill another creature (linked ghouls), whose sprite waits
+		// for the screen while the screen waits for this creature, and the game froze
+		Buff[] all;
+		synchronized (this) {
+			all = buffs.toArray(new Buff[0]);
+		}
+		for (Buff buff : all) {
 			buff.detach();
 		}
 	}

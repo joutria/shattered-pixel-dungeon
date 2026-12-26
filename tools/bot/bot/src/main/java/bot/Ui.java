@@ -24,7 +24,7 @@ class Ui {
 			"scenes.StartScene", "scenes.RankingsScene", "scenes.JournalScene", "scenes.BadgesScene", "scenes.NewsScene"};
 	static final String[] WINDOWS = {"windows.WndHero", "windows.WndJournal", "windows.WndSettings", "windows.WndGame",
 			"fork.skills.WndSkills", "fork.route.WndRouteMap", "fork.WndForkSettings", "fork.WndForkProfiles",
-			"fork.WndCombatStyle", "fork.report.WndBugReport", "fork.report.WndRunLog", "ally:orders", "ally:info", "ally:skills", "talents:replace", "item:big"};
+			"fork.WndCombatStyle", "fork.report.WndBugReport", "fork.report.WndRunLog", "ally:orders", "ally:info", "ally:skills", "talents:replace", "spells:all", "item:big"};
 
 	static int step = 0, wait = 0, sceneIdx = 0, wndIdx = 0, itemIdx = 0, tab = 0;
 	static List<Item> items;
@@ -56,6 +56,14 @@ class Ui {
 			case "ally:orders": return new com.shatteredpixel.shatteredpixeldungeon.fork.allies.WndAllyOrders(ally);
 			case "ally:info": return new com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoMob(ally);
 			case "ally:skills": return new com.shatteredpixel.shatteredpixeldungeon.fork.allies.AllySkills.WndAllySkills(ally);
+			case "spells:all": //what a rat king knows: every spell of the cleric
+				for (com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass sub : new com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass[]{
+						com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass.PRIEST, com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass.PALADIN})
+					com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent.initSubclassTalents(sub, Dungeon.hero.talents);
+				com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent.initClassTalents(com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.CLERIC, Dungeon.hero.talents);
+				for (java.util.LinkedHashMap<com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent, Integer> tier : Dungeon.hero.talents)
+					for (com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent t : new ArrayList<>(tier.keySet())) tier.put(t, t.maxPoints());
+				return new com.shatteredpixel.shatteredpixeldungeon.windows.WndClericSpells(new com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HolyTome(), Dungeon.hero, false);
 			case "talents:replace": //every class offers a talent here
 				Item scroll = new com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfMetamorphosis();
 				setStatic(Item.class, "curItem", scroll);

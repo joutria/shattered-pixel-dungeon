@@ -178,7 +178,7 @@ public class Ghoul extends Mob {
 	}
 
 	@Override
-	protected synchronized void onRemove() {
+	protected void onRemove() {
 		if (beingLifeLinked) {
 			for (Buff buff : buffs()) {
 				if (buff instanceof SacrificialFire.Marked){

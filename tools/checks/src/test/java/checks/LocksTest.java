@@ -3,6 +3,7 @@ package checks;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Rat;
 import com.shatteredpixel.shatteredpixeldungeon.effects.TargetedCell;
@@ -84,5 +85,37 @@ public class LocksTest extends Check {
 			changing.join(5000);
 		}
 		Assert.assertNull(Actor.findChar(50));
+	}
+
+	/** A buff that ends with its creature can do anything, like kill the ghoul linked to it: the screen must still be able to look. */
+	@Test
+	public void aCreatureThatLosesItsBuffsCanStillBeDrawn() throws Exception {
+		Rat rat = new Rat();
+		rat.pos = 51;
+		Actor.add(rat);
+		LastWords buff = new LastWords();
+		Assert.assertTrue(buff.attachTo(rat));
+		Actor.remove(rat);
+		Assert.assertTrue("the buff was not detached: this check no longer checks anything", buff.detached);
+		Assert.assertTrue("the creature is kept while its buffs go: the game can freeze", buff.couldBeDrawn);
+	}
+
+	public static class LastWords extends Buff {
+		boolean detached, couldBeDrawn;
+
+		@Override
+		public void detach(){
+			detached = true;
+			//what the health bar of a creature asks for in every frame
+			Thread screen = new Thread(() -> target.buffs(), "screen");
+			screen.start();
+			try {
+				screen.join(3000);
+			} catch (InterruptedException e){
+				Thread.currentThread().interrupt();
+			}
+			couldBeDrawn = !screen.isAlive();
+			super.detach();
+		}
 	}
 }
