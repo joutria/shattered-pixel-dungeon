@@ -12,7 +12,10 @@ import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Goo;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Rat;
 import com.shatteredpixel.shatteredpixeldungeon.fork.report.RunLog;
+import com.shatteredpixel.shatteredpixeldungeon.effects.TargetedCell;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.watabou.noosa.Group;
 import com.watabou.utils.PathFinder;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.watabou.noosa.Game;
@@ -289,6 +292,51 @@ public class KillswitchTest extends Check {
 			Assert.assertTrue("the run log should say \"" + part + "\":\n" + log, log.contains(part));
 		}
 		//only the enemy buried in the rock: rooms behind doors a player can open are within reach
+	}
+
+	//the freeze the play bot found at Yog (v2.7.5): a turn marking a cell took the cells' lock and then the group's,
+	//while the frame takes the group's and then the cells'. Both waited for each other forever
+	@Test
+	public void markingACellWhileAFrameRunsNeverFreezes() throws Exception {
+		Field sceneField = GameScene.class.getDeclaredField("scene");
+		sceneField.setAccessible(true);
+		Field groupField = GameScene.class.getDeclaredField("targetedCells");
+		groupField.setAccessible(true);
+		GameScene scene = new GameScene();
+		final Group group = new Group();
+		groupField.set(scene, group);
+		sceneField.set(null, scene);
+		try {
+			//a mark whose time is up: the frame takes it away, under the cells' lock
+			final TargetedCell old = new TargetedCell();
+			old.pos = 5;
+			old.time = -1;
+			group.add(old);
+			TargetedCell.cells.put(5, old);
+			final java.util.concurrent.CountDownLatch inFrame = new java.util.concurrent.CountDownLatch(1);
+			Thread frame = new Thread(() -> {
+				synchronized (group){
+					inFrame.countDown();
+					try { Thread.sleep(300); } catch (InterruptedException e){ return; }
+					old.update();
+				}
+			}, "test frame");
+			Thread turn = new Thread(() -> {
+				try { inFrame.await(); } catch (InterruptedException e){ return; }
+				GameScene.targetedCell(Dungeon.level.entrance(), 1);
+			}, "test turn");
+			frame.setDaemon(true);
+			turn.setDaemon(true);
+			frame.start();
+			turn.start();
+			frame.join(5_000);
+			turn.join(5_000);
+			Assert.assertFalse("the frame and the turn wait for each other forever", frame.isAlive() || turn.isAlive());
+			Assert.assertNotNull("the cell was not marked", TargetedCell.cells.get(Dungeon.level.entrance()));
+		} finally {
+			sceneField.set(null, null);
+			TargetedCell.cells.clear();
+		}
 	}
 
 	// ---- actors that break the turns ----

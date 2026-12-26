@@ -1260,14 +1260,12 @@ public class GameScene extends PixelScene {
 		if (scene != null) {
 			TargetedCell cell;
 			synchronized (TargetedCell.cells) {
-				if (TargetedCell.cells.containsKey(pos)) {
-					cell = TargetedCell.cells.get(pos);
-					cell.reset(pos, Actor.now()+delay);
-				} else {
-					cell = (TargetedCell) scene.targetedCells.recycle(TargetedCell.class);
-					cell.reset(pos, Actor.now()+delay);
-				}
+				cell = TargetedCell.cells.get(pos);
 			}
+			//fork: recycled outside the cells' lock. A frame takes the group's lock and then the cells' (TargetedCell.update),
+			//so taking them the other way round here froze the game for good (Yog's fists, gnoll sappers, DM-300)
+			if (cell == null) cell = (TargetedCell) scene.targetedCells.recycle(TargetedCell.class);
+			cell.reset(pos, Actor.now()+delay);
 			return cell;
 		} else {
 			return null;
