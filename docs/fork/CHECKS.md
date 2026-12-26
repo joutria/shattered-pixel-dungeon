@@ -25,6 +25,7 @@ that ignored them would pass while the game breaks (`Headless.reported` holds th
 - **SeasonsTest** checks the dates of the holidays of `fork/seasons`, and that each leaves its things on new floors, within reach.
 - **WorkshopTest** checks that every run of Santa's workshop has its six elves, Grumblers, letters, belts and upgrades within reach,
   and when each hero look opens.
+- **IceTest** checks that the hero can pick up an item on ice from anywhere around it, stops on items and stairs, and still slides otherwise.
 - **UndergroundTest** checks that the underground look never closes a way, and that its switch turns it off.
 - **TransmutationWellTest** checks what the well of transmutation gives back: gems, potions and scrolls better, never worse.
 - **ItemsTest** (artifact levels, bag sizes, the hollow rose), **ItemLinksTest** (items that join), **SkillsTest** and

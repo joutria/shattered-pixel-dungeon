@@ -1839,6 +1839,11 @@ public class Hero extends Char {
 	
 	private boolean walkingToVisibleTrapInFog = false;
 	
+	//fork: ice moved the hero off their path, which must not decide where they can go next
+	public void forgetPath(){
+		path = null;
+	}
+
 	private boolean getCloser( final int target ) {
 
 		if (target == pos)

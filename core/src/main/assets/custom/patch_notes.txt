@@ -4,6 +4,8 @@
 # ICON or ITEM name | título | texto | title | text      is one change
 
 = v2.7 | 2026-12-26 | Fiestas y el taller | Holidays and the workshop
+== v2.7.8
+ICON WARNING | Recoger objetos sobre el hielo | Al andar sobre el hielo resbalabas _más allá de los objetos_ y no había forma de recogerlos. Ahora te detienes en la casilla del objeto, y si vas a por uno el hielo ya no te aleja de él. También te detienes en las escaleras. Por lo demás, el hielo resbala como siempre. También en partidas empezadas. | Picking up items on ice | Walking on ice, you slid _past the items_ and there was no way to pick them up. Now you stop on the item's tile, and when you go for one the ice no longer carries you away from it. You also stop on stairs. Otherwise, ice is as slippery as ever. In runs already in progress too.
 == v2.7.4
 ICON REPEAT | Repetir la sala, también en tutoriales empezados | Si ya estabas en una sala del tutorial antes de que existiera el botón de _repetir_, te devolvía a la sala tal como la habías dejado. Ahora la prepara _de nuevo_: en la del aceite vuelven las ratas dormidas, la poción de fuego y el abismo. | Retry the room, in tutorials already in progress too | If you were already in a room of the tutorial before the _retry_ button existed, it took you back to the room just as you had left it. Now it sets it up _anew_: in the oil room, the sleeping rats, the fire potion and the chasm are back.
 == v2.7.3
