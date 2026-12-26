@@ -7,6 +7,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
+import com.shatteredpixel.shatteredpixeldungeon.fork.rush.RushLevel;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.TenguSprite;
@@ -75,6 +76,7 @@ public class EchoTengu extends EchoBoss {
 			int cell = Random.Int(Dungeon.level.length());
 			if (!Dungeon.level.passable[cell] || Actor.findChar(cell) != null) continue;
 			if (Dungeon.level.distance(cell, Dungeon.hero.pos) < 4) continue;
+			if (RushLevel.inCamp(Dungeon.level, cell)) continue;
 			CellEmitter.get(pos).burst(Speck.factory(Speck.WOOL), 6);
 			move(cell, false);
 			if (sprite != null) sprite.place(cell);

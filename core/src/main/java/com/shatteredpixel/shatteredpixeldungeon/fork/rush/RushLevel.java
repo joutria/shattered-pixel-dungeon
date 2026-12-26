@@ -34,10 +34,15 @@ import com.shatteredpixel.shatteredpixeldungeon.fork.echoes.EchoGoo;
 import com.shatteredpixel.shatteredpixeldungeon.fork.echoes.EchoKing;
 import com.shatteredpixel.shatteredpixeldungeon.fork.echoes.EchoLevel;
 import com.shatteredpixel.shatteredpixeldungeon.fork.echoes.EchoYog;
+import com.shatteredpixel.shatteredpixeldungeon.fork.quests.Placement;
+import com.shatteredpixel.shatteredpixeldungeon.fork.quests.QuestNPC;
+import com.shatteredpixel.shatteredpixeldungeon.fork.regions.mobs.JarOfSouls;
 import com.shatteredpixel.shatteredpixeldungeon.fork.regions.mobs.Lich;
 import com.shatteredpixel.shatteredpixeldungeon.fork.regions.mobs.RegionBoss;
+import com.shatteredpixel.shatteredpixeldungeon.fork.rivals.RivalBoss;
 import com.shatteredpixel.shatteredpixeldungeon.fork.zones.EelMother;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
@@ -45,6 +50,9 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BossHealthBar;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Random;
+
+import java.util.ArrayList;
 
 /** One stage of the boss rush: a camp at the bottom, the arena above it, and the stairs down behind the boss. */
 public class RushLevel extends EchoLevel {
@@ -104,6 +112,46 @@ public class RushLevel extends EchoLevel {
 		return at(W/2, 6);
 	}
 
+	//the camp, its door included: whatever a boss puts on the floor has no business there
+	public static boolean inCamp( Level level, int cell ){
+		return level instanceof RushLevel && cell/W >= DOOR;
+	}
+
+	//a free cell of the arena, at least minDist from awayFrom if there is one; -1 if it is full
+	public int arenaCell( int awayFrom, int minDist ){
+		for (int dist : new int[]{ minDist, minDist/2, 1 }){
+			ArrayList<Integer> cells = new ArrayList<>();
+			for (int c = 0; c < DOOR*W; c++){
+				if (!passable[c] || solid[c] || avoid[c] || pit[c]) continue;
+				if (awayFrom >= 0 && distance(c, awayFrom) < dist) continue;
+				if (findMob(c) != null || heaps.get(c) != null || plants.get(c) != null || traps.get(c) != null) continue;
+				if (!QuestNPC.onTransition(this, c) && Placement.good(this, c)) cells.add(c);
+			}
+			if (!cells.isEmpty()) return Random.element(cells);
+		}
+		return -1;
+	}
+
+	//enemies that are sent elsewhere stay in the arena; everyone else goes to the camp's stairs
+	@Override
+	public int randomRespawnCell( Char ch ){
+		if (ch instanceof Mob && ch.alignment == Char.Alignment.ENEMY){
+			int cell = arenaCell(ch.pos, 1);
+			if (cell >= 0) return cell;
+		}
+		return super.randomRespawnCell(ch);
+	}
+
+	//up to v2.7.4 a banner, crystal, portal or jar could stand in the camp, where nobody looks for it
+	private void bringBack(){
+		int hero = Dungeon.hero == null ? -1 : Dungeon.hero.pos;
+		for (Mob m : mobs){
+			if (!(m instanceof RivalBoss.Thing || m instanceof JarOfSouls) || !inCamp(this, m.pos)) continue;
+			int cell = arenaCell(hero, 4);
+			if (cell >= 0) m.pos = cell;
+		}
+	}
+
 	@Override
 	protected void createMobs(){}
 
@@ -152,5 +200,6 @@ public class RushLevel extends EchoLevel {
 	public void restoreFromBundle( Bundle bundle ){
 		super.restoreFromBundle(bundle);
 		started = bundle.getBoolean("started");
+		bringBack();
 	}
 }
